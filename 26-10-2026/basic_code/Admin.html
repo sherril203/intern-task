@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
 
     <title>Admin</title>
 </head>
@@ -54,32 +54,60 @@
             <h2>Hi Admin</h2>
             <h2>Products</h2>
 
+<!-- Dashboard Charts -->
+<section class="dashboard-charts">
+
+    <!-- Stock Chart -->
+    <div class="chart-card">
+        <h3>Stock Overview</h3>
+        <p>Product availability summary</p>
+
+        <div class="chart-wrapper">
+            <canvas id="stockChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Category Chart -->
+    <div class="chart-card">
+        <h3>Category Overview</h3>
+        <p>Products by category</p>
+
+        <div class="chart-wrapper">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+</section>
+
             <!-- Count Boxes -->
-            <section class="count">
+           <section class="count">
 
-                <div class="box">
-                    <p>Categories</p>
-                    <p id="categoryCount">0</p>
-                </div>
+    <div class="box">
+        <p>Products</p>
+        <p id="productCount">0</p>
+    </div>
 
-                <div class="box">
-                    <p>Products</p>
-                    <p id="productCount">0</p>
-                </div>
-                            <div class="box">
-    <p>Available Products</p>
-    <p id="availableCount">0</p>
-</div>
+    <div class="box">
+        <p>Categories</p>
+        <p id="categoryCount">0</p>
+    </div>
 
-<div class="box">
-    <p>Out of Stock</p>
-    <p id="outOfStockCount">0</p>
-</div>
-<div class="box">
-    <p>Low stock</p>
-    <p id="lowStockCount">0</p>
-</div>
-            </section>
+    <div class="box available-box">
+        <p>Available Products</p>
+        <p id="availableCount">0</p>
+    </div>
+
+    <div class="box outstock-box">
+        <p>Out of Stock</p>
+        <p id="outOfStockCount">0</p>
+    </div>
+
+    <div class="box lowstock-box">
+        <p>Low Stock</p>
+        <p id="lowStockCount">0</p>
+    </div>
+
+</section>
 
             <!-- Product Management -->
             <section class="manage">
@@ -210,6 +238,7 @@
 <script src="./script.js"></script>
 <script src="./feedback.js"></script>
 <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 
 </html>

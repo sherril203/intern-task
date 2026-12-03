@@ -1897,3 +1897,187 @@ function displayRemovedProducts() {
 
     });
 }
+//chart
+
+let stockChartInstance = null;
+let categoryChartInstance = null;
+
+function updateDashboardCharts() {
+
+    const products = [
+        ...document.querySelectorAll(
+            '#adminProductList .admin-product-row'
+        )
+    ];
+
+    let available = 0;
+    let lowStock = 0;
+    let outOfStock = 0;
+
+    const categories = {};
+
+    products.forEach(product => {
+
+        const status = product
+            .querySelector('.admin-product-status')
+            ?.textContent.trim().toLowerCase() || '';
+
+        const category = product
+            .querySelector('.admin-product-category')
+            ?.textContent.trim() || 'Uncategorized';
+
+        if (status.includes('out of stock') ||
+            status.includes('out-of-stock')) {
+            outOfStock++;
+        }
+        else if (status.includes('low stock') ||
+                 status.includes('low-stock')) {
+            lowStock++;
+        }
+        else if (status.includes('available') ||
+                 status === 'in stock') {
+            available++;
+        }
+
+        categories[category] = (categories[category] || 0) + 1;
+    });
+
+    // Stock Overview Chart
+
+    const stockCanvas = document.getElementById('stockChart');
+
+    if (!stockCanvas) return;
+
+    if (stockChartInstance) {
+        stockChartInstance.destroy();
+    }
+
+    stockChartInstance = new Chart(stockCanvas, {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Available', 'Low Stock', 'Out of Stock'],
+
+            datasets: [{
+                data: [available, lowStock, outOfStock],
+                backgroundColor: [
+                    '#16A34A',
+                    '#F59E0B',
+                    '#DC2626'
+                ],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            },
+
+            cutout: '65%'
+        }
+    });
+
+
+    // Category Overview Chart
+
+    const categoryCanvas = document.getElementById('categoryChart');
+
+    if (categoryChartInstance) {
+        categoryChartInstance.destroy();
+    }
+
+    const categoryNames = Object.keys(categories);
+    const categoryValues = Object.values(categories);
+
+    categoryChartInstance = new Chart(categoryCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: categoryNames,
+
+            datasets: [{
+                label: 'Products',
+                data: categoryValues,
+                backgroundColor: '#3B82F6',
+                borderRadius: 6,
+                maxBarThickness: 45
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+// Update charts after products load dynamically
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const productList = document.getElementById('adminProductList');
+
+    if (productList) {
+
+        const observer = new MutationObserver(function () {
+            updateDashboardCharts();
+        });
+
+        observer.observe(productList, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+
+        updateDashboardCharts();
+    }
+
+});
+// Apply matching colors when product rows are loaded or updated dynamically.
+   function colorStockStatuses() {
+        document.querySelectorAll('.admin-product-status').forEach(function (status) {
+            var value = (status.textContent || '').trim().toLowerCase();
+            status.classList.remove('stock-available', 'stock-low', 'stock-out');
+            if (value.includes('out of stock') || value.includes('out-of-stock')) {
+                status.classList.add('stock-out');
+            } else if (value.includes('low stock') || value.includes('low-stock')) {
+                status.classList.add('stock-low');
+            } else if (value.includes('available') || value === 'in stock') {
+                status.classList.add('stock-available');
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        colorStockStatuses();
+        var list = document.getElementById('adminProductList');
+        if (list) {
+            new MutationObserver(colorStockStatuses).observe(list, { childList: true, subtree: true, characterData: true });
+        }
+    });

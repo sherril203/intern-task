@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
     <title>Admin</title>
 </head>
 
@@ -12,27 +12,48 @@
     <div class="admin">
 
         <!-- Sidebar -->
-        <div class="sidebar">
+        <aside class="sidebar">
+
             <h2>Admin</h2>
 
+            <!-- Sidebar Navigation -->
             <div class="sidebar-upper">
-                <p><a href="./admin.html" class="link"><i class="fa-solid fa-gauge"></i> Dashboard</a></p>
-                <p><a href="./AdminProducts.html" class="link">Products</a></p>
-                <p><a href="./Feedback.html" class="link"  style="color: white;"> <i class="fa-solid fa-comments"></i> Feedback</a></p>
-                 <p>
+
+                <p>
+                    <a href="./Admin.html" class="link"  style="color: white;"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                </p>
+
+                <p>
+                    <a href="./AdminProducts.html" class="link"  style="color: white;">
+                         <i class="fa-solid fa-basket-shopping"></i>  Products</a>
+                </p>
+<p>
+                    <a href="./Feedback.html" class="link"  style="color: white;"> <i class="fa-solid fa-comments"></i> Feedback</a>
+                </p>
+                <p>
                     <a href="./profile.html" class="link"  style="color: white; "><i class="fa-regular fa-circle-user"></i> Profile</a>
                 </p>
+
             </div>
 
+            <!-- Sidebar Bottom -->
             <div class="sidebar-bottom">
-                <p><a href="./index.html" class="link"><i class="fa-solid fa-shop"></i> View Shop</a></p>
-                <p onclick="logout()"><a  class="link"> <i class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
+
+                <p>
+                    <a href="./index.html" class="link"  style="color: white;"><i class="fa-solid fa-shop"></i> View Shop</a>
+                </p>
+
+                   <p onclick="logout()"><a  class="link"  style="color: white;"> <i class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
+
             </div>
-        </div>
+
+        </aside>
 
         <!-- Main Dashboard -->
         <div class="main-content">
-            <form class="formdata" onsubmit="post(event)" enctype="multipart/form-data">
+            <form class="formdata product-form"
+      onsubmit="post(event)"
+      enctype="multipart/form-data">
                 <p style="display: flex; justify-content: center; font-weight: bold;">post Products</p>
                 <div>
                     <label for="">Image</label>

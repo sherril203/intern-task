@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
 
     <title>Admin Products</title>
 </head>
@@ -56,31 +56,35 @@
 
             <h2>Products</h2>
 
-            <!-- Count Boxes -->
-            <section class="count">
+                 <!-- Count Boxes -->
+           <section class="count">
 
-                <div class="box">
-                    <p>Categories</p>
-                    <p id="categoryCount">0</p>
-                </div>
+    <div class="box">
+        <p>Products</p>
+        <p id="productCount">0</p>
+    </div>
 
-                <div class="box">
-                    <p>Products</p>
-                    <p id="productCount">0</p>
-                </div>
-            <div class="box">
-    <p>Available Products</p>
-    <p id="availableCount">0</p>
-</div>
-<div class="box">
-    <p>low Stock</p>
-    <p id="lowStockCount">0</p>
-</div>
-<div class="box">
-    <p>Out of Stock</p>
-    <p id="outOfStockCount">0</p>
-</div>
-            </section>
+    <div class="box">
+        <p>Categories</p>
+        <p id="categoryCount">0</p>
+    </div>
+
+    <div class="box available-box">
+        <p>Available Products</p>
+        <p id="availableCount">0</p>
+    </div>
+
+    <div class="box outstock-box">
+        <p>Out of Stock</p>
+        <p id="outOfStockCount">0</p>
+    </div>
+
+    <div class="box lowstock-box">
+        <p>Low Stock</p>
+        <p id="lowStockCount">0</p>
+    </div>
+
+</section>
 
             <!-- Product Management -->
             <section class="manage">
@@ -157,6 +161,33 @@
 <script src="./auth.js"></script>
 <script src="./script.js"></script>
 <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+
+<script>
+// Apply matching colors when product rows are loaded or updated dynamically.
+(function () {
+    function colorStockStatuses() {
+        document.querySelectorAll('.admin-product-status').forEach(function (status) {
+            var value = (status.textContent || '').trim().toLowerCase();
+            status.classList.remove('stock-available', 'stock-low', 'stock-out');
+            if (value.includes('out of stock') || value.includes('out-of-stock')) {
+                status.classList.add('stock-out');
+            } else if (value.includes('low stock') || value.includes('low-stock')) {
+                status.classList.add('stock-low');
+            } else if (value.includes('available') || value === 'in stock') {
+                status.classList.add('stock-available');
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        colorStockStatuses();
+        var list = document.getElementById('adminProductList');
+        if (list) {
+            new MutationObserver(colorStockStatuses).observe(list, { childList: true, subtree: true, characterData: true });
+        }
+    });
+})();
+</script>
+
 </body>
 
 </html>

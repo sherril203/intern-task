@@ -8,8 +8,6 @@ if (!fs.existsSync(uploadPath)) {
     fs.mkdirSync(uploadPath, { recursive: true });
 }
 
-console.log("Multer image folder:", uploadPath);
-
 const storage = multer.diskStorage({
    destination: (req, file, cb) => {
     console.log("Upload folder:", uploadPath);
