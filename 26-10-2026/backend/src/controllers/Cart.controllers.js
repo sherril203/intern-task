@@ -38,6 +38,21 @@ const addToCart = async (req, res) => {
             });
         }
 
+        const existingProduct = await CartModel.findOne({
+            userId: req.user.id,
+            product_title
+        });
+
+        if (existingProduct) {
+            existingProduct.quantity += 1;
+            await existingProduct.save();
+
+            return res.status(200).json({
+                message: "Cart quantity increased",
+                data: existingProduct
+            });
+        }
+
         const cartItem = await CartModel.create({
             userId: req.user.id,
             image,
@@ -45,7 +60,8 @@ const addToCart = async (req, res) => {
             product_title,
             price,
             original_price,
-            brand
+            brand,
+            quantity: 1
         });
 
         return res.status(201).json({
@@ -86,9 +102,51 @@ const removeCart = async (req, res) => {
         });
     }
 };
+const updateCartQuantity = async (req, res) => {
+    try {
 
+        const quantity = Number(req.body.quantity);
+
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            return res.status(400).json({
+                message: "Quantity must be at least 1"
+            });
+        }
+
+        const product = await CartModel.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.user.id
+            },
+            {
+                $set: { quantity }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Cart product not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Quantity updated successfully",
+            data: product
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
 module.exports = {
     getCartData,
     addToCart,
-    removeCart
+    removeCart,
+    updateCartQuantity
 };

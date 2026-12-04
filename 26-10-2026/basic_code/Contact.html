@@ -42,10 +42,10 @@
     <div style="display:flex;align-items:center;gap:20px;">
 
         <!-- Cart -->
-        <a href="Cart.html" class="link">
-            <i class="fa-solid fa-cart-shopping"></i>
-            Cart (<span id="cartCount">0</span>)
-        </a>
+        <a href="javascript:void(0)" class="link" id="cartToggle">
+    <i class="fa-solid fa-cart-shopping"></i>
+    Cart (<span id="cartCount">0</span>)
+</a>
 
         <!-- Login Button -->
         <button id="authBtn" onclick="handleAuth()">
@@ -130,6 +130,55 @@
            <p>Purchase and enjoy</p>
            <p> 2026 All rights reserved</p>
         </div>
+        <div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="side-cart" id="cartAside">
+
+    <div class="side-cart-header">
+        <h3>Your Cart</h3>
+        <button type="button" id="closeCart">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div id="sideCartProducts"></div>
+
+    <template id="sideCartProductTemplate">
+        <div class="side-cart-product">
+
+            <img class="side-product-image" src="" alt="Product">
+
+            <div class="side-product-info">
+                <p class="side-product-name"></p>
+                <p class="side-product-price"></p>
+
+                <div class="quantity-controls">
+                    <button type="button" class="quantity-minus">−</button>
+                    <span class="side-product-quantity">1</span>
+                    <button type="button" class="quantity-plus">+</button>
+                </div>
+
+                <button type="button" class="side-cart-delete">
+                    <i class="fa-solid fa-trash"></i> Remove
+                </button>
+            </div>
+
+        </div>
+    </template>
+
+    <p id="sideCartItems">0 items in your cart</p>
+
+    <hr>
+
+    <p class="side-cart-subtotal">
+        Subtotal: <strong id="sideCartTotal">₹0</strong>
+    </p>
+
+    <button type="button" class="side-cart-checkout" onclick="goToCart()">
+        Go to Cart
+    </button>
+
+</aside>
         <script src="config.js"></script>
 <script src="script.js"></script>
    <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>

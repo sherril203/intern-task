@@ -52,10 +52,10 @@
     <div style="display:flex;align-items:center;gap:20px;">
 
         <!-- Cart -->
-        <a href="Cart.html" class="link">
-            <i class="fa-solid fa-cart-shopping"></i>
-            Cart (<span id="cartCount">0</span>)
-        </a>
+        <a href="javascript:void(0)" class="link" id="cartToggle">
+    <i class="fa-solid fa-cart-shopping"></i>
+    Cart (<span id="cartCount">0</span>)
+</a>
 
         <!-- Login Button -->
         <button id="authBtn" onclick="handleAuth()">
@@ -326,30 +326,54 @@
 </template>
 
         </div>
+<div class="cart-overlay" id="cartOverlay"></div>
+
 <aside class="side-cart" id="cartAside">
-    <h3>Your Cart</h3>
+
+    <div class="side-cart-header">
+        <h3>Your Cart</h3>
+        <button type="button" id="closeCart">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
 
     <div id="sideCartProducts"></div>
 
     <template id="sideCartProductTemplate">
         <div class="side-cart-product">
+
             <img class="side-product-image" src="" alt="Product">
 
-            <p class="side-product-name"></p>
-            <p class="side-product-price"></p>
+            <div class="side-product-info">
+                <p class="side-product-name"></p>
+                <p class="side-product-price"></p>
 
-            <button type="button" class="side-cart-delete">
-                Delete
-            </button>
+                <div class="quantity-controls">
+                    <button type="button" class="quantity-minus">−</button>
+                    <span class="side-product-quantity">1</span>
+                    <button type="button" class="quantity-plus">+</button>
+                </div>
+
+                <button type="button" class="side-cart-delete">
+                    <i class="fa-solid fa-trash"></i> Remove
+                </button>
+            </div>
+
         </div>
     </template>
 
     <p id="sideCartItems">0 items in your cart</p>
+
     <hr>
 
-    <p>Subtotal: <strong id="sideCartTotal">₹0</strong></p>
+    <p class="side-cart-subtotal">
+        Subtotal: <strong id="sideCartTotal">₹0</strong>
+    </p>
 
-    <button type="button" onclick="goToCart()">Go to Cart</button>
+    <button type="button" class="side-cart-checkout" onclick="goToCart()">
+        Go to Cart
+    </button>
+
 </aside>
 
     </div>

@@ -16,6 +16,7 @@ app.get("/", (req, res) => {
     res.send("api is working");
 });
 
+
 app.use(router);
 
 module.exports = app;

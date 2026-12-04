@@ -19,6 +19,7 @@ router.get('/product/:id', Productdata.getProductById);
 router.get('/cart', verifyToken, Cartdata.getCartData);
 router.post('/cart', verifyToken, Cartdata.addToCart);
 router.delete('/cart/:id', verifyToken, Cartdata.removeCart);
+router.patch('/cart/:id', verifyToken, Cartdata.updateCartQuantity);
 
 //admin
 router.post('/adminRegister',Admin.AdminRegister);

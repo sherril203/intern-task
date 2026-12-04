@@ -10,8 +10,15 @@ const CartSchema = new mongoose.Schema({
     category: String,
     product_title: String,
     price: String,
-    original_price: String,
-    brand: String
+    original_price: {
+    type: String},
+    brand:  {
+    type: String},
+    quantity: {
+    type: Number,
+    default: 1,
+    min: 1
+}
 });
 
 module.exports = mongoose.model("Cart", CartSchema);
