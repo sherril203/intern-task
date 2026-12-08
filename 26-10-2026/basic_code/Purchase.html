@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="purchase-form.css">
+    <title>Purchase Form</title>
+</head>
+
+<body>
+<nav class="navbar">
+
+    <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
+        <img src="./logo/favicon.ico" alt="">
+        <p style="font-family:cursive;font-weight:bold;">
+            <a href="index.html" class="link" style="color:black">
+                ProductWorld
+            </a>
+        </p>
+    </div>
+
+    <ul>
+        <li class="list">
+            <a href="index.html" class="link">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+        </li>
+
+        <li class="list">
+            <a href="Products.html" class="link">
+                <i class="fa-solid fa-basket-shopping"></i> Products
+            </a>
+        </li>
+
+        <li class="list">
+            <a href="Contact.html" class="link">
+                <i class="fa-solid fa-comments"></i> Contact
+            </a>
+        </li>
+    </ul>
+
+    <div style="display:flex;align-items:center;gap:20px;">
+
+        <!-- Cart -->
+         <a href="javascript:void(0)" class="link" id="cartToggle">
+    <i class="fa-solid fa-cart-shopping"></i>
+    Cart (<span id="cartCount">0</span>)
+</a>
+
+        <!-- Login Button -->
+        <button id="authBtn" onclick="handleAuth()">
+            <i class="fa-regular fa-circle-user"></i>
+            <span id="authText">Login</span>
+        </button>
+
+        <!-- Hamburger -->
+        <div class="menu-container" id="menuContainer" style="display:none;">
+
+            <button type="button" id="menuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+
+                <a href="MyOrders.html">
+                    <i class="fa-solid fa-box"></i> My Orders
+                </a>
+
+                <a href="Cart.html">
+                    <i class="fa-solid fa-cart-shopping"></i> My Cart
+                </a>
+
+                <a href="User.html">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+
+                <a href="index.html" onclick="logoutUser(event)">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+</nav>
+    <div class="purchase-dashboard">
+
+        <main class="purchase-main">
+
+            <form class="purchase-container"
+      onsubmit="postpurchase(event)"
+      enctype="multipart/form-data">
+
+                <h2 class="purchase-heading">Purchase Details</h2>
+
+                <div class="purchase-layout">
+
+                    <!-- Left Side: Product Details -->
+                    <section class="purchase-product-section">
+
+                        <h3 class="purchase-section-title">Product Details</h3>
+
+                        <div class="purchase-field">
+                            <label for="image">Product Image</label>
+                            <input type="hidden" id="image">
+
+<img id="imagePreview"
+     src=""
+     alt="Product Preview"
+     class="purchase-image-preview"
+     style="display:none;">
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="product_title">Product Name</label>
+                            <input type="text" id="product_title" readonly>
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="category">Category</label>
+                            <input type="text" id="category" readonly>
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="brand">Brand</label>
+                            <input type="text" id="brand" readonly>
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="quantity">Quantity</label>
+                            <input  type="number" id="quantity" min="1" required>
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="price">Price</label>
+                            <input type="text" id="price" readonly>
+                        </div>
+
+                    </section>
+
+                    <!-- Right Side: Customer Details -->
+                    <section class="purchase-customer-section">
+
+                        <h3 class="purchase-section-title">Customer Details</h3>
+
+                        <div class="purchase-field">
+                            <label for="name">Customer Name</label>
+                            <input type="text" id="name">
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="email">Email</label>
+                            <input type="email" id="email">
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="phone_number">Phone Number</label>
+                            <input type="tel" id="phone_number">
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="address">Address</label>
+                            <textarea id="address"></textarea>
+                        </div>
+
+                        <div class="purchase-field">
+                            <label for="paymentMode">Mode of Payment</label>
+                            <select id="paymentMode">
+                                <option value="Cash on delivery">Cash on delivery</option>
+                                <option value="online payment">G-pay</option>
+                            </select>
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <div class="purchase-footer">
+                    <button class="purchase-submit-btn" id="submitBtn" type="submit">
+                        Purchase
+                    </button>
+                </div>
+
+            </form>
+
+        </main>
+
+    </div>
+
+    <!-- Common Popup -->
+    <div class="purchase-popup-overlay" id="validationPopup">
+
+        <div class="purchase-popup-box">
+
+            <div class="purchase-popup-icon" id="validationIcon">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+
+            <h3 id="validationTitle">Notification</h3>
+
+            <p id="validationMessage">Please check your details.</p>
+
+            <div class="purchase-popup-actions">
+                <button type="button" id="validationCancel">Cancel</button>
+                <button type="button" id="validationConfirm">Confirm</button>
+                <button type="button" id="validationClose">Okay</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./auth.js"></script>
+    <script src="./script.js"></script>
+    <script src="https://kit.fontawesome.com/8872bf04b0.js"
+        crossorigin="anonymous"></script>
+
+</body>
+</html>

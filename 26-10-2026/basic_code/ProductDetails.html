@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,95 +7,143 @@
 
     <link rel="stylesheet" href="index.css">
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <title>Product Details - ProductWorld</title>
 </head>
 
 <body>
 
+    <!-- NAVBAR -->
     <nav class="navbar">
 
-        <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
-            <img src="./logo/favicon.ico" alt="Logo">
+    <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
+        <img src="./logo/favicon.ico" alt="">
+        <p style="font-family:cursive;font-weight:bold;">
+            <a href="index.html" class="link" style="color:black">
+                ProductWorld
+            </a>
+        </p>
+    </div>
 
-            <p style="font-family:cursive;font-weight:bold;">
-                <a href="index.html" class="link" style="color:black">
-                    ProductWorld
-                </a>
-            </p>
-        </div>
+    <ul>
+        <li class="list">
+            <a href="index.html" class="link">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+        </li>
 
-        <ul>
-            <li class="list">
-                <a href="index.html" class="link">Home</a>
-            </li>
+        <li class="list">
+            <a href="Products.html" class="link">
+                <i class="fa-solid fa-basket-shopping"></i> Products
+            </a>
+        </li>
 
-            <li class="list">
-                <a href="Products.html" class="link">Products</a>
-            </li>
+        <li class="list">
+            <a href="Contact.html" class="link">
+                <i class="fa-solid fa-comments"></i> Contact
+            </a>
+        </li>
+    </ul>
 
-            <li class="list">
-                <a href="Contact.html" class="link">Contact</a>
-            </li>
-        </ul>
+    <div style="display:flex;align-items:center;gap:20px;">
 
-        <div style="display:flex;gap:20px;align-items:center;">
-
-            <p>
-                      <a href="javascript:void(0)" class="link" id="cartToggle">
+        <!-- Cart -->
+         <a href="javascript:void(0)" class="link" id="cartToggle">
     <i class="fa-solid fa-cart-shopping"></i>
     Cart (<span id="cartCount">0</span>)
 </a>
-            </p>
 
-            <button
-    class="adminbtn"
-    id="authBtn"
-    onclick="handleAuth()"
-    style="display:flex;justify-content:center;align-items:center;gap:10px;"
->
-    <i class="fa-regular fa-circle-user"></i>
-    <span id="authText">Login</span>
-</button>
+        <!-- Login Button -->
+        <button id="authBtn" onclick="handleAuth()">
+            <i class="fa-regular fa-circle-user"></i>
+            <span id="authText">Login</span>
+        </button>
 
+        <!-- Hamburger -->
+        <div class="menu-container" id="menuContainer" style="display:none;">
+
+            <button type="button" id="menuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+
+                <a href="MyOrders.html">
+                    <i class="fa-solid fa-box"></i> My Orders
+                </a>
+
+                <a href="Cart.html">
+                    <i class="fa-solid fa-cart-shopping"></i> My Cart
+                </a>
+
+                <a href="User.html">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+
+                <a href="index.html" onclick="logoutUser(event)">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+
+            </div>
         </div>
 
-    </nav>
+    </div>
+</nav>
 
 
     <!-- PRODUCT DETAILS -->
-
     <div class="product-details-container" id="productDetails">
 
-        <img
-            class="detail-image"
-            id="detailImage"
-            alt="Product Image"
-        >
+        <!-- PRODUCT IMAGE -->
+        <img class="detail-image" id="detailImage" alt="Product Image">
 
+        <!-- PRODUCT INFORMATION -->
         <div class="detail-info">
 
             <h2 id="detailTitle"></h2>
 
             <p id="detailCategory"></p>
 
-            <p class="detail-price" id="detailPrice"></p>
-
+            <!-- ORIGINAL PRICE -->
             <p id="detailOriginalPrice"></p>
 
+            <!-- AVAILABLE STOCK -->
             <p id="detailQuantity"></p>
 
+            <!-- QUANTITY AND TOTAL PRICE -->
+            <div class="detail-price-section">
+
+                <div class="detail-quantity">
+
+                    <button type="button" id="detailMinus">
+                        −
+                    </button>
+
+                    <span id="selectedQuantity">1</span>
+
+                    <button type="button" id="detailPlus">
+                        +
+                    </button>
+
+                </div>
+
+                <!-- TOTAL PRICE UPDATES HERE -->
+                <p class="detail-price" id="detailPrice">₹0</p>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
             <div class="detail-actions">
 
                 <button type="button" id="detailCart">
-                 <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Add to Cart
                 </button>
 
-                <button type="button" id="detailBuy">
-                <i class="fa-solid fa-basket-shopping"></i> Buy Now
-                </button>
+           <button class="buy" id="detailBuy" type="button">
+    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+</button>
 
             </div>
 
@@ -105,63 +152,97 @@
     </div>
 
 
+    <!-- FOOTER -->
     <div class="footer">
+
         <p style="font-weight:bold;">ProductWorld</p>
+
         <p>Purchase and enjoy</p>
+
         <p>2026 All rights reserved</p>
-    </div>
-<div class="cart-overlay" id="cartOverlay"></div>
 
-<aside class="side-cart" id="cartAside">
-
-    <div class="side-cart-header">
-        <h3>Your Cart</h3>
-        <button type="button" id="closeCart">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
     </div>
 
-    <div id="sideCartProducts"></div>
 
-    <template id="sideCartProductTemplate">
-        <div class="side-cart-product">
+    <!-- CART OVERLAY -->
+    <div class="cart-overlay" id="cartOverlay"></div>
 
-            <img class="side-product-image" src="" alt="Product">
 
-            <div class="side-product-info">
-                <p class="side-product-name"></p>
-                <p class="side-product-price"></p>
+    <!-- SIDE CART -->
+    <aside class="side-cart" id="cartAside">
 
-                <div class="quantity-controls">
-                    <button type="button" class="quantity-minus">−</button>
-                    <span class="side-product-quantity">1</span>
-                    <button type="button" class="quantity-plus">+</button>
+        <div class="side-cart-header">
+
+            <h3>Your Cart</h3>
+
+            <button type="button" id="closeCart">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div id="sideCartProducts"></div>
+
+        <!-- SIDE CART PRODUCT TEMPLATE -->
+        <template id="sideCartProductTemplate">
+
+            <div class="side-cart-product">
+
+                <img class="side-product-image" src="" alt="Product">
+
+                <div class="side-product-info">
+
+                    <p class="side-product-name"></p>
+
+                    <p class="side-product-price"></p>
+
+                    <div class="quantity-controls">
+
+                        <button type="button" class="quantity-minus">
+                            −
+                        </button>
+
+                        <span class="side-product-quantity">1</span>
+
+                        <button type="button" class="quantity-plus">
+                            +
+                        </button>
+
+                    </div>
+
+                    <button type="button" class="side-cart-delete">
+                        <i class="fa-solid fa-trash"></i>
+                        Remove
+                    </button>
+
                 </div>
 
-                <button type="button" class="side-cart-delete">
-                    <i class="fa-solid fa-trash"></i> Remove
-                </button>
             </div>
 
-        </div>
-    </template>
+        </template>
 
-    <p id="sideCartItems">0 items in your cart</p>
 
-    <hr>
+        <!-- CART SUMMARY -->
+        <p id="sideCartItems">0 items in your cart</p>
 
-    <p class="side-cart-subtotal">
-        Subtotal: <strong id="sideCartTotal">₹0</strong>
-    </p>
+        <hr>
 
-    <button type="button" class="side-cart-checkout" onclick="goToCart()">
-        Go to Cart
-    </button>
+        <p class="side-cart-subtotal">
+            Subtotal:
+            <strong id="sideCartTotal">₹0</strong>
+        </p>
 
-</aside>
+        <button type="button" class="side-cart-checkout" onclick="goToCart()">
+            Go to Cart
+        </button>
 
+    </aside>
+
+
+    <!-- JAVASCRIPT -->
     <script src="./config.js"></script>
     <script src="./script.js"></script>
 
 </body>
+
 </html>

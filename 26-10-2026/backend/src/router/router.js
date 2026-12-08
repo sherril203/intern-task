@@ -7,7 +7,7 @@ const Cartdata=require('../controllers/Cart.controllers')
 const Admin=require('../controllers/Admin.controlers')
 const User=require('../controllers/User.controllers')
 const verifyToken = require("../Middleware/verifyToken");
-
+const purchase=require('../controllers/Purchase.controllers.js');
 //products
 router.post('/postdata', verifyToken,upload.single('image'),Productdata.postProductData)
 router.get('/alldata',Productdata.getProductData)
@@ -36,6 +36,17 @@ router.get('/profile', verifyToken, User.getUserProfile);
 router.post('/contact',Contactform.postContact);
 router.get('/getcontact', Contactform.getContact);
 router.delete('/contact/:id', Contactform.deleteContact);
+
+
+//purchase
+// Create purchase
+router.post('/purchase', verifyToken, purchase.postPurchaseData);
+// Get all purchases
+router.get('/purchase', verifyToken, purchase.getPurchaseData);
+// Get purchase by ID
+router.get('/purchase/:id', verifyToken, purchase.getPurchaseById);
+// Delete purchase
+router.delete('/purchase/:id', verifyToken, purchase.deletePurchaseData);
 
 router.get('/test', (req, res) => {
     res.send("Router is working");

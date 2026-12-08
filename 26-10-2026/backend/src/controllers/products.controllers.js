@@ -20,7 +20,8 @@ const postProductData = async (req, res) => {
         const data = {
             ...req.body,
             quantity,
-            status: quantity > 0 ? "available" : "out of stock"
+            status: quantity === 0 ? "out of stock" :
+    quantity <= 5 ? "low stock" : "available"
         };
 
         if (req.file) {
@@ -55,10 +56,23 @@ const getProductData=async(req,res)=>{
     res.status(500).send("Error retrieving products");
     }
 }
+
 const updateProductData = async (req, res) => {
     try {
         const id = req.params.id;
-        const quantity = Number(req.body.quantity ?? 0);
+
+        const quantity = Number(req.body.quantity);
+
+        if (
+            req.body.quantity === undefined ||
+            req.body.quantity === "" ||
+            !Number.isInteger(quantity) ||
+            quantity < 0
+        ) {
+            return res.status(400).json({
+                message: "Please enter a valid quantity"
+            });
+        }
 
         const update = {
             product_title: req.body.product_title,
@@ -67,9 +81,11 @@ const updateProductData = async (req, res) => {
             original_price: req.body.original_price,
             brand: req.body.brand,
             quantity: quantity,
-            status: quantity > 0 ? "available" : "out of stock"
+            status: quantity === 0 ? "out of stock" :
+                quantity <= 5 ? "low stock" : "available"
         };
 
+        // Update image only when a new image is uploaded
         if (req.file) {
             update.image = req.file.filename;
         }
@@ -96,9 +112,13 @@ const updateProductData = async (req, res) => {
 
     } catch (err) {
         console.error("Update Product Error:", err);
-        return res.status(500).json({ message: err.message });
+
+        return res.status(500).json({
+            message: err.message
+        });
     }
 };
+
 const getProductById = async (req, res) => {
     try {
         const id = req.params.id;

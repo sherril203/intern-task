@@ -8,8 +8,7 @@ const editId = productParams.get("id");
 
 let allProducts = [];
 let displayedProducts = [];
-let stockChartInstance = null;
-let categoryChartInstance = null;
+
 
 // ============================================================
 // COMMON HELPERS
@@ -118,72 +117,55 @@ function initializeApp() {
     console.log("Current page:", pageName);
     console.log("API:", API);
 
+    // Common functions
     updateNavbar();
     initializeAuthMenu();
     initializeTopFilters();
     initializeShowMore();
     initializeContactForm();
-    initializeCartDrawer();
-    initializeDashboardObservers();
 
-    updateVisibleCartCount();
-    updateSideCart();
+    // Cart sidebar - common for all pages that contain it
+    if (document.getElementById("cartAside")) {
+        initializeCartDrawer();
+        updateSideCart();
+        updateVisibleCartCount();
+    }
 
+    // Home page
     if (pageName === "index.html" || pageName === "") {
         loadProducts("home");
     }
 
+    // Products page
     if (pageName === "products.html") {
         loadProducts("all");
         initializeProductFilters();
     }
 
+    // Cart page
     if (pageName === "cart.html") {
         loadCart();
         displayRemovedProducts();
     }
 
-    if (pageName === "productform.html") {
-        if (editId) loadProduct();
-
-        const quantityInput = document.getElementById("quantity");
-        const statusInput = document.getElementById("status");
-
-        if (quantityInput && statusInput) {
-            quantityInput.addEventListener("input", () => {
-                const rawValue = quantityInput.value;
-                const quantity = Number(rawValue);
-
-                if (rawValue === "" || !Number.isFinite(quantity) || quantity < 0) {
-                    statusInput.value = "";
-                } else {
-                    statusInput.value = getStockStatus(quantity);
-                }
-            });
-        }
-    }
-
-    if (pageName === "admin.html" || pageName === "adminproducts.html") {
-        get();
-    }
-
+    // Product details page
     if (pageName === "productdetails.html") {
         loadProductDetails();
     }
 
+    // User profile
     if (document.getElementById("profileName")) {
         loadUserProfile();
     }
 
-    if (document.getElementById("adminName")) {
-        loadAdminProfile();
-    }
-
+    // Checkout
     const checkoutButton = document.getElementById("checkoutBtn");
+
     if (checkoutButton) {
         checkoutButton.addEventListener("click", checkout);
     }
 }
+
 
 // ============================================================
 // PRODUCT LIST - HOME AND PRODUCTS PAGE
@@ -279,18 +261,20 @@ function displayProducts(products) {
     }
 }
 
-        if (cartButton) {
-            cartButton.addEventListener("click", async () => {
-                await addProductToCart(item);
-            });
-        }
+if (cartButton) {
+    cartButton.onclick = async () => {
+        await addProductToCart({
+            ...item,
+            quantity: 1
+        });
+    };
+}
 
-        if (buyButton) {
-            buyButton.addEventListener("click", async () => {
-                const added = await addProductToCart(item);
-                if (added) window.location.href = "./Cart.html";
-            });
-        }
+if (buyButton) {
+    buyButton.onclick = () => {
+        buyNow(item);
+    };
+}
 
         productList.appendChild(fragment);
     });
@@ -421,10 +405,13 @@ async function addProductToCart(item) {
     const token = localStorage.getItem("token");
 
     if (!token) {
-        alert("Please login to add products to cart.");
-        window.location.href = "./login.html";
-        return false;
-    }
+     showValidation(
+        "Please login to add products to cart.",
+        "Login Required",
+        "error"
+    );
+    return false;
+}
 
     try {
         const response = await fetch(`${API}/cart`, {
@@ -439,7 +426,8 @@ async function addProductToCart(item) {
                 product_title: item.product_title,
                 price: item.price,
                 original_price: item.original_price,
-                brand: item.brand
+                brand: item.brand,
+                quantity: item.quantity || 1
             })
         });
 
@@ -448,14 +436,17 @@ async function addProductToCart(item) {
 
         await updateSideCart();
         await updateVisibleCartCount();
-
-        alert("Product added to cart!");
-        return true;
+showValidation(
+    "Product added to cart successfully!",
+    "Added to Cart",
+    "success"
+);
+return true;
     } catch (error) {
-        console.error("Add to cart error:", error);
-        alert(error.message);
-        return false;
-    }
+    console.error("Add to cart error:", error);
+    showValidation(error.message, "Add to Cart Failed", "error");
+    return false;
+}
 }
 
 async function updateVisibleCartCount() {
@@ -562,14 +553,16 @@ async function loadCart() {
 }
 
 async function removeCartProduct(item) {
-    if (!confirm("Remove this product from cart?")) return;
 
     const token = localStorage.getItem("token");
-    if (!token) {
-        alert("Please login first.");
-        window.location.href = "./login.html";
-        return;
-    }
+   if (!token) {
+    showValidation(
+        "Please login first.",
+        "Login Required",
+        "error"
+    );
+    return;
+}
 
     try {
         const response = await fetch(`${API}/cart/${item._id}`, {
@@ -597,10 +590,9 @@ async function removeCartProduct(item) {
 
         displayRemovedProducts();
         await refreshCartViews();
-        alert("Product removed from cart!");
     } catch (error) {
         console.error("Remove cart error:", error);
-        alert(error.message);
+       showValidation(error.message);
     }
 }
 
@@ -609,12 +601,12 @@ async function updateCartQuantity(id, quantity) {
     const token = localStorage.getItem("token");
 
     if (!token) {
-        alert("Please login first.");
+        showValidation("Please login first.");
         return;
     }
 
     if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) {
-        alert("Quantity must be at least 1.");
+        showValidation("Quantity must be at least 1.");
         return;
     }
 
@@ -668,7 +660,7 @@ async function checkout() {
         const products = await getCartProducts();
 
         if (!products.length) {
-            alert("Your cart is empty!");
+            showValidation("Your cart is empty!");
             return;
         }
 
@@ -685,11 +677,11 @@ async function checkout() {
         );
 
         if (confirmed) {
-            alert("Your cart is ready for checkout!");
+            showValidation("Your cart is ready for checkout!");
         }
     } catch (error) {
         console.error("Checkout error:", error);
-        alert(error.message || "Unable to proceed with checkout.");
+        showValidation(error.message || "Unable to proceed with checkout.");
     }
 }
 
@@ -816,12 +808,13 @@ function goToCart() {
 
 function openProduct(id) {
     if (!id) {
-        alert("Product ID not found.");
+        showValidation("Product ID not found.");
         return;
     }
 
     window.location.href = `./ProductDetails.html?id=${encodeURIComponent(id)}`;
 }
+
 
 async function loadProductDetails() {
     const params = new URLSearchParams(window.location.search);
@@ -829,55 +822,130 @@ async function loadProductDetails() {
 
     try {
         const products = await getAllProducts();
-        const product = products.find(item => String(item._id) === String(id));
+
+        const product = products.find(
+            item => String(item._id) === String(id)
+        );
 
         if (!product) {
             const details = document.getElementById("productDetails");
-            if (details) details.innerHTML = "<h2>Product not found</h2>";
+
+            if (details) {
+                details.innerHTML = "<h2>Product not found</h2>";
+            }
             return;
         }
+
+        // Store product and reset quantity
+        currentDetailProduct = product;
+        selectedDetailQuantity = 1;
 
         const image = document.getElementById("detailImage");
         const title = document.getElementById("detailTitle");
         const category = document.getElementById("detailCategory");
-        const price = document.getElementById("detailPrice");
         const originalPrice = document.getElementById("detailOriginalPrice");
         const quantity = document.getElementById("detailQuantity");
 
-        if (image) {
-            image.src = getImageUrl(product.image);
-            image.alt = product.product_title || "Product";
-        }
-        if (title) title.textContent = product.product_title || "No title";
-        if (category) category.textContent = product.category || "N/A";
-        if (price) price.textContent = formatPrice(product.price);
-        if (originalPrice) {
-            const original = getNumericPrice(product.original_price);
-            const current = getNumericPrice(product.price);
-            originalPrice.textContent = original > current
-                ? formatPrice(product.original_price)
-                : "";
-        }
-        if (quantity) {
-            quantity.textContent = `Quantity: ${getQuantity(product)}`;
-        }
+        const minusButton = document.getElementById("detailMinus");
+        const plusButton = document.getElementById("detailPlus");
 
         const cartButton = document.getElementById("detailCart");
         const buyButton = document.getElementById("detailBuy");
 
-        if (cartButton) {
-            cartButton.onclick = () => addProductToCart(product);
+        // Display product details
+        if (image) {
+            image.src = getImageUrl(product.image);
+            image.alt = product.product_title || "Product";
         }
-        if (buyButton) {
-            buyButton.onclick = async () => {
-                const added = await addProductToCart(product);
-                if (added) window.location.href = "./Cart.html";
+
+        if (title) {
+            title.textContent = product.product_title || "No title";
+        }
+
+        if (category) {
+            category.textContent = product.category || "N/A";
+        }
+
+        if (originalPrice) {
+            const original = getNumericPrice(product.original_price);
+            const current = getNumericPrice(product.price);
+
+            originalPrice.textContent = original > current
+                ? formatPrice(product.original_price)
+                : "";
+        }
+
+        if (quantity) {
+            quantity.textContent =
+                `Available Stock: ${getQuantity(product)}`;
+        }
+
+// Quantity buttons - prevent duplicate click events
+if (minusButton) {
+    minusButton.replaceWith(minusButton.cloneNode(true));
+}
+
+if (plusButton) {
+    plusButton.replaceWith(plusButton.cloneNode(true));
+}
+
+const newMinusButton = document.getElementById("detailMinus");
+const newPlusButton = document.getElementById("detailPlus");
+
+if (newMinusButton) {
+    newMinusButton.onclick = () => {
+        if (selectedDetailQuantity > 1) {
+            selectedDetailQuantity -= 1;
+            updateDetailAmount();
+        }
+    };
+}
+
+if (newPlusButton) {
+    newPlusButton.onclick = () => {
+        const stock = getQuantity(currentDetailProduct);
+
+        if (selectedDetailQuantity < stock) {
+            selectedDetailQuantity += 1;
+            updateDetailAmount();
+        }
+    };
+}
+
+        // Display initial quantity and total price
+        updateDetailAmount();
+
+        // Add to Cart
+        if (cartButton) {
+            cartButton.disabled = getQuantity(product) <= 0;
+
+            cartButton.onclick = () => {
+                addProductToCart({
+                    ...product,
+                    quantity: selectedDetailQuantity
+                });
             };
         }
+
+// Buy Now
+if (buyButton) {
+    buyButton.disabled = getQuantity(product) <= 0;
+
+    buyButton.onclick = () => {
+        const params = new URLSearchParams({
+            id: product._id,
+            quantity: selectedDetailQuantity
+        });
+
+        window.location.href = `./Purchase.html?${params.toString()}`;
+    };
+}
+
     } catch (error) {
         console.error("Product details error:", error);
     }
 }
+
 
 // ============================================================
 // AUTHENTICATION - SIGNUP, LOGIN, LOGOUT
@@ -893,7 +961,7 @@ async function signup(event) {
         const role = (document.getElementById("role")?.value || "user").trim().toLowerCase();
 
         if (!name || !email || !password) {
-            alert("Please fill all fields.");
+            showValidation("Please fill all fields.");
             return;
         }
 
@@ -906,14 +974,19 @@ async function signup(event) {
             body: JSON.stringify({ name, username: name, email, password })
         });
 
-        const result = await readJsonResponse(response);
-        alert(result.message || "Registration successful!");
+      const result = await readJsonResponse(response);
 
-        document.getElementById("signupForm")?.reset();
-        window.location.href = "./login.html";
+showValidation(
+    result.message || "Registration successful!",
+    "Signup Successful",
+    "success",
+    () => window.location.href = "./login.html"
+);
+
+document.getElementById("signupForm")?.reset(); 
     } catch (error) {
         console.error("Signup error:", error);
-        alert(error.message || "Unable to connect to server.");
+        showValidation(error.message || "Unable to connect to server.");
     }
 }
 
@@ -925,7 +998,7 @@ async function login(event) {
     const selectedRole = (document.getElementById("role")?.value || "user").trim().toLowerCase();
 
     if (!email || !password) {
-        alert("Please enter email and password.");
+       showValidation("Please enter email and password.");
         return;
     }
 
@@ -962,12 +1035,19 @@ async function login(event) {
         localStorage.setItem("username", account.username || account.name || account.adminname || "");
         localStorage.setItem("email", account.email || email);
 
+        showValidation(
+    "Login successful!",
+    "Welcome",
+    "success",
+    () => {
         window.location.href = actualRole === "admin"
             ? "./Admin.html"
             : "./index.html";
+    }
+);
     } catch (error) {
         console.error("Login error:", error);
-        alert(error.message || "Login failed.");
+        showValidation(error.message || "Login failed.");
     }
 }
 
@@ -1052,74 +1132,136 @@ function initializeAuthMenu() {
 // ADMIN - ADD, EDIT, LOAD AND DELETE PRODUCTS
 // ============================================================
 
+
 async function post(event) {
     event.preventDefault();
 
     const token = localStorage.getItem("token");
+
     if (!token) {
-        alert("Please login first.");
-        window.location.href = "./login.html";
+        showValidation(
+            "Please login first.",
+            "Login Required",
+            "error"
+        );
         return;
     }
+
+    // Read ID locally to avoid duplicate global declaration
+    const editId = new URLSearchParams(
+        window.location.search
+    ).get("id");
 
     const imageInput = document.getElementById("image");
     const quantityInput = document.getElementById("quantity");
 
-    if (!imageInput || !quantityInput) {
-        alert("Required product form fields are missing.");
-        return;
-    }
-
     const quantity = Number(quantityInput.value);
 
-    if (quantityInput.value === "" || !Number.isFinite(quantity) || quantity < 0) {
-        alert("Please enter a valid quantity.");
+    if (
+        quantityInput.value === "" ||
+        !Number.isFinite(quantity) ||
+        quantity < 0
+    ) {
+        showValidation(
+            "Please enter a valid quantity.",
+            "Invalid Quantity",
+            "error"
+        );
         return;
     }
 
-    if (!editId && !imageInput.files?.[0]) {
-        alert("Please select a product image.");
+    if (!editId && !imageInput.files[0]) {
+        showValidation(
+            "Please select a product image.",
+            "Image Required",
+            "error"
+        );
         return;
     }
 
     const formData = new FormData();
 
-    if (imageInput.files?.[0]) {
+    if (imageInput.files[0]) {
         formData.append("image", imageInput.files[0]);
     }
 
-    const fields = ["product_title", "category", "price", "original_price", "brand"];
+    const fields = [
+        "product_title",
+        "category",
+        "price",
+        "original_price",
+        "brand"
+    ];
 
     for (const field of fields) {
         const element = document.getElementById(field);
-        if (!element) {
-            alert(`Missing form field: ${field}`);
+
+        if (!element || !element.value.trim()) {
+            showValidation(
+                `Please enter ${field.replace("_", " ")}.`,
+                "Required Field",
+                "error"
+            );
             return;
         }
+
         formData.append(field, element.value);
     }
 
     formData.append("quantity", quantity);
     formData.append("status", getStockStatus(quantity));
 
+    const submitBtn = document.getElementById("submitBtn");
+
     try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = editId ? "Updating..." : "Submitting...";
+
         const response = await fetch(
-            editId ? `${API}/updatedata/${editId}` : `${API}/postdata`,
+            editId
+                ? `${API}/updatedata/${editId}`
+                : `${API}/postdata`,
             {
                 method: editId ? "PUT" : "POST",
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
                 body: formData
             }
         );
 
         const result = await readJsonResponse(response);
-        console.log("Product save response:", result);
 
-        alert(editId ? "Product updated successfully!" : "Product added successfully!");
-        window.location.href = "./AdminProducts.html";
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to save product");
+        }
+
+        showValidation(
+            result.message ||
+                (editId
+                    ? "Product updated successfully!"
+                    : "Product added successfully!"),
+            "Success",
+            "success",
+            () => {
+                window.location.href = "./AdminProducts.html";
+            }
+        );
+
     } catch (error) {
         console.error("Product submit error:", error);
-        alert(error.message);
+
+        showValidation(
+            error.message || "Unable to save product.",
+            "Save Failed",
+            "error"
+        );
+
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = editId
+            ? "Update Product"
+            : "Submit";
     }
 }
 
@@ -1157,246 +1299,7 @@ async function loadProduct() {
     }
 }
 
-async function get() {
-    const productList = document.getElementById("adminProductList");
-    const template = document.getElementById("adminProductTemplate");
 
-    if (!productList || !template) {
-        console.error("Admin product list or template not found.");
-        return;
-    }
-
-    try {
-        const products = await getAllProducts();
-        productList.innerHTML = "";
-
-        const productCount = document.getElementById("productCount");
-        const categoryCount = document.getElementById("categoryCount");
-        const availableCount = document.getElementById("availableCount");
-        const lowStockCount = document.getElementById("lowStockCount");
-        const outOfStockCount = document.getElementById("outOfStockCount");
-
-        if (productCount) productCount.textContent = products.length;
-
-        const categories = [...new Set(
-            products.map(item => String(item.category || "").trim().toLowerCase()).filter(Boolean)
-        )];
-
-        if (categoryCount) categoryCount.textContent = categories.length;
-
-        const available = products.filter(item => getStockStatus(getQuantity(item)) === "available").length;
-        const lowStock = products.filter(item => getStockStatus(getQuantity(item)) === "low stock").length;
-        const outOfStock = products.filter(item => getStockStatus(getQuantity(item)) === "out of stock").length;
-
-        if (availableCount) availableCount.textContent = available;
-        if (lowStockCount) lowStockCount.textContent = lowStock;
-        if (outOfStockCount) outOfStockCount.textContent = outOfStock;
-
-        if (!products.length) {
-            productList.textContent = "No products found.";
-            updateDashboardCharts(products);
-            return;
-        }
-
-        products.forEach(item => {
-            const fragment = template.content.cloneNode(true);
-
-            const img = fragment.querySelector(".admin-product-img");
-            const name = fragment.querySelector(".admin-product-name");
-            const category = fragment.querySelector(".admin-product-category");
-            const price = fragment.querySelector(".admin-product-price");
-            const quantityElement = fragment.querySelector(".admin-product-quantity");
-            const statusElement = fragment.querySelector(".admin-product-status");
-
-            if (img) {
-                if (item.image) img.src = getImageUrl(item.image);
-                img.alt = item.product_title || "Product";
-            }
-
-            if (name) name.textContent = item.product_title || "";
-            if (category) category.textContent = item.category || "";
-            if (price) price.textContent = formatPrice(item.price);
-
-            const quantity = getQuantity(item);
-            const status = getStockStatus(quantity);
-
-            if (quantityElement) quantityElement.textContent = quantity;
-            if (statusElement) {
-                statusElement.textContent = status;
-                statusElement.classList.remove("stock-available", "stock-low", "stock-out");
-                statusElement.classList.add(
-                    status === "available"
-                        ? "stock-available"
-                        : status === "low stock"
-                            ? "stock-low"
-                            : "stock-out"
-                );
-            }
-
-            const editButton = fragment.querySelector(".edit-product");
-            const deleteButton = fragment.querySelector(".delete-product");
-
-            if (editButton) {
-                editButton.addEventListener("click", () => editProduct(item._id));
-            }
-            if (deleteButton) {
-                deleteButton.addEventListener("click", () => deleted(item._id));
-            }
-
-            productList.appendChild(fragment);
-        });
-
-        // Chart data comes directly from API products, not assumed HTML row classes.
-        updateDashboardCharts(products);
-    } catch (error) {
-        console.error("Admin products error:", error);
-        productList.textContent = "Unable to load products.";
-    }
-}
-
-function editProduct(id) {
-    window.location.href = `./productForm.html?id=${encodeURIComponent(id)}`;
-}
-
-async function deleted(id) {
-    if (!confirm("Are you sure you want to delete this product?")) return;
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-        alert("Please login first.");
-        window.location.href = "./login.html";
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API}/deletedata/${id}`, {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` }
-        });
-
-        await readJsonResponse(response);
-        alert("Product deleted successfully!");
-        await get();
-    } catch (error) {
-        console.error("Delete failed:", error);
-        alert(error.message);
-    }
-}
-
-// ============================================================
-// ADMIN DASHBOARD CHARTS + STOCK LABEL COLORS
-// ============================================================
-
-function updateDashboardCharts(products) {
-    if (!Array.isArray(products)) return;
-
-    const available = products.filter(item =>
-        getStockStatus(getQuantity(item)) === "available"
-    ).length;
-
-    const lowStock = products.filter(item =>
-        getStockStatus(getQuantity(item)) === "low stock"
-    ).length;
-
-    const outOfStock = products.filter(item =>
-        getStockStatus(getQuantity(item)) === "out of stock"
-    ).length;
-
-    const categories = {};
-    products.forEach(item => {
-        const category = String(item.category || "Uncategorized").trim() || "Uncategorized";
-        categories[category] = (categories[category] || 0) + 1;
-    });
-
-    const stockCanvas = document.getElementById("stockChart");
-    if (stockCanvas && typeof Chart !== "undefined") {
-        if (stockChartInstance) stockChartInstance.destroy();
-
-        stockChartInstance = new Chart(stockCanvas, {
-            type: "doughnut",
-            data: {
-                labels: ["Available", "Low Stock", "Out of Stock"],
-                datasets: [{
-                    data: [available, lowStock, outOfStock],
-                    backgroundColor: ["#16A34A", "#F59E0B", "#DC2626"],
-                    borderWidth: 0,
-                    hoverOffset: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        labels: { padding: 20, usePointStyle: true }
-                    }
-                },
-                cutout: "65%"
-            }
-        });
-    }
-
-    const categoryCanvas = document.getElementById("categoryChart");
-    if (categoryCanvas && typeof Chart !== "undefined") {
-        if (categoryChartInstance) categoryChartInstance.destroy();
-
-        categoryChartInstance = new Chart(categoryCanvas, {
-            type: "bar",
-            data: {
-                labels: Object.keys(categories),
-                datasets: [{
-                    label: "Products",
-                    data: Object.values(categories),
-                    backgroundColor: "#3B82F6",
-                    borderRadius: 6,
-                    maxBarThickness: 45
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { precision: 0 }
-                    }
-                }
-            }
-        });
-    }
-}
-
-function colorStockStatuses() {
-    document.querySelectorAll(".admin-product-status").forEach(statusElement => {
-        const value = statusElement.textContent.trim().toLowerCase();
-
-        statusElement.classList.remove("stock-available", "stock-low", "stock-out");
-
-        if (value.includes("out of stock") || value.includes("out-of-stock")) {
-            statusElement.classList.add("stock-out");
-        } else if (value.includes("low stock") || value.includes("low-stock")) {
-            statusElement.classList.add("stock-low");
-        } else if (value.includes("available") || value === "in stock") {
-            statusElement.classList.add("stock-available");
-        }
-    });
-}
-
-function initializeDashboardObservers() {
-    const productList = document.getElementById("adminProductList");
-    if (!productList) return;
-
-    const observer = new MutationObserver(() => colorStockStatuses());
-    observer.observe(productList, {
-        childList: true,
-        subtree: true,
-        characterData: true
-    });
-
-    colorStockStatuses();
-}
 
 // ============================================================
 // USER AND ADMIN PROFILES
@@ -1432,34 +1335,7 @@ async function loadUserProfile() {
     }
 }
 
-async function loadAdminProfile() {
-    const token = localStorage.getItem("token");
 
-    if (!token) {
-        window.location.replace("./login.html");
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API}/adminProfile`, {
-            method: "GET",
-            headers: { Authorization: `Bearer ${token}` }
-        });
-
-        const result = await readJsonResponse(response);
-        const data = result.data || result;
-
-        const name = document.getElementById("adminName");
-        const email = document.getElementById("adminEmail");
-        const role = document.getElementById("adminRole");
-
-        if (name) name.textContent = data.username || data.name || data.adminname || "";
-        if (email) email.textContent = data.email || "";
-        if (role) role.textContent = `Role: ${data.role || "admin"}`;
-    } catch (error) {
-        console.error("Admin profile error:", error);
-    }
-}
 
 // ============================================================
 // CONTACT FORM, SHOW MORE, RECENTLY REMOVED
@@ -1477,7 +1353,11 @@ function initializeContactForm() {
         const message = document.getElementById("message")?.value.trim();
 
         if (!name || !email || !message) {
-            alert("Please fill all fields.");
+            showValidation(
+    "Please fill all fields.",
+    "Required Fields",
+    "error"
+);
             return;
         }
 
@@ -1489,11 +1369,16 @@ function initializeContactForm() {
             });
 
             const result = await readJsonResponse(response);
-            alert(result.message || "Feedback submitted successfully!");
+  showValidation(
+    result.message || "Feedback submitted successfully!",
+    "Message Sent",
+    "success"
+);
             contactForm.reset();
         } catch (error) {
             console.error("Contact error:", error);
-            alert(error.message || "Something went wrong.");
+            showValidation(
+    error.message || "Something went wrong.");
         }
     });
 }
@@ -1552,4 +1437,348 @@ function displayRemovedProducts() {
         item.append(image, details);
         container.appendChild(item);
     });
+}
+
+// ============================================================
+// PRODUCT DETAILS QUANTITY AND AMOUNT
+// ============================================================
+
+let selectedDetailQuantity = 1;
+let currentDetailProduct = null;
+
+function updateDetailAmount() {
+    if (!currentDetailProduct) return;
+
+    const price = getNumericPrice(currentDetailProduct.price);
+    const stock = getQuantity(currentDetailProduct);
+
+    const quantityText = document.getElementById("selectedQuantity");
+    const priceText = document.getElementById("detailPrice");
+    const minusButton = document.getElementById("detailMinus");
+    const plusButton = document.getElementById("detailPlus");
+
+    if (quantityText) {
+        quantityText.textContent = selectedDetailQuantity;
+    }
+
+    if (priceText) {
+        priceText.textContent = formatPrice(
+            price * selectedDetailQuantity
+        );
+    }
+
+    if (minusButton) {
+        minusButton.disabled = selectedDetailQuantity <= 1;
+    }
+
+    if (plusButton) {
+        plusButton.disabled = selectedDetailQuantity >= stock;
+    }
+}
+// ============================================================
+// COMMON CENTER POPUP
+// ============================================================
+
+let validationCallback = null;
+
+function showValidation(
+    message,
+    title = "Notification",
+    type = "success",
+    callback = null
+) {
+    const popup = document.getElementById("validationPopup");
+
+    if (!popup) {
+        console.error("Popup HTML not found");
+        return;
+    }
+
+  const icon = document.getElementById("validationIcon");
+const cancelBtn = document.getElementById("validationCancel");
+const confirmBtn = document.getElementById("validationConfirm");
+const closeBtn = document.getElementById("validationClose");
+const titleElement = document.getElementById("validationTitle");
+const messageElement = document.getElementById("validationMessage");
+
+if (!icon || !closeBtn || !titleElement || !messageElement) {
+    console.error("Validation popup elements are missing");
+    return;
+}
+
+    document.getElementById("validationTitle").textContent = title;
+    document.getElementById("validationMessage").textContent = message;
+
+    validationCallback = callback;
+
+    if (type === "success") {
+        icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        icon.style.background = "#dcfce7";
+        icon.style.color = "#16a34a";
+    } else if (type === "error") {
+        icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        icon.style.background = "#fee2e2";
+        icon.style.color = "#dc2626";
+    } else {
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+        icon.style.background = "#fef3c7";
+        icon.style.color = "#d97706";
+    }
+
+const isConfirmation = typeof callback === "function";
+
+if (cancelBtn) {
+    cancelBtn.style.display = isConfirmation ? "inline-block" : "none";
+}
+
+if (confirmBtn) {
+    confirmBtn.style.display = isConfirmation ? "inline-block" : "none";
+}
+
+closeBtn.style.display = isConfirmation ? "none" : "inline-block";
+
+    popup.classList.add("active");
+}
+
+function closeValidation() {
+    document.getElementById("validationPopup")?.classList.remove("active");
+    validationCallback = null;
+}
+
+function initializeValidationPopup() {
+
+    const popup = document.getElementById("validationPopup");
+    if (!popup) {
+        return;
+    }
+
+    document.getElementById("validationCancel")
+        ?.addEventListener("click", closeValidation);
+
+    document.getElementById("validationClose")
+        ?.addEventListener("click", closeValidation);
+
+    document.getElementById("validationConfirm")
+        ?.addEventListener("click", async () => {
+
+            console.log("Confirm clicked");
+
+            const callback = validationCallback;
+            validationCallback = null;
+
+            popup.classList.remove("active");
+
+            if (typeof callback === "function") {
+                await callback();
+            }
+        });
+
+    popup.addEventListener("click", function (event) {
+        if (event.target === popup) {
+            closeValidation();
+        }
+    });
+}
+
+// Initialize popup
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeValidationPopup);
+} else {
+    initializeValidationPopup();
+}
+
+//purchase
+async function postpurchase(event) {
+    event.preventDefault();
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        showValidation("Please login first.", "Login Required", "error");
+        return;
+    }
+
+    const quantity = Number(document.getElementById("quantity").value);
+    const price = Number(document.getElementById("price").value);
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        showValidation("Please enter a valid quantity.", "Invalid Quantity", "error");
+        return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+        showValidation("Please enter a valid price.", "Invalid Price", "error");
+        return;
+    }
+
+    const fields = {
+product_image: document.getElementById("image").dataset.image || "",
+        product_name: document.getElementById("product_title").value.trim(),
+        Category: document.getElementById("category").value.trim(),
+        Brand: document.getElementById("brand").value.trim(),
+        Quantity: quantity,
+        price: price,
+        customer_name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone_no: document.getElementById("phone_number").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        mode_of_payment: document.getElementById("paymentMode").value
+    };
+
+    for (const [key, value] of Object.entries(fields)) {
+        if (value === "") {
+            showValidation(
+                `Please enter ${key.replaceAll("_", " ")}.`,
+                "Required Field",
+                "error"
+            );
+            return;
+        }
+    }
+
+    const submitBtn = document.getElementById("submitBtn");
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Processing...";
+
+        const response = await fetch(`${API}/purchase`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(fields)
+        });
+
+        const result = await readJsonResponse(response);
+
+        if (!response.ok) {
+            throw new Error(result.message || "Purchase failed");
+        }
+
+        showValidation(
+            result.message || "Purchase completed successfully!",
+            "Purchase Successful",
+            "success",
+            () => {
+                window.location.href = "./index.html";
+            }
+        );
+
+    } catch (error) {
+        console.error("Purchase Error:", error);
+
+        showValidation(
+            error.message || "Unable to complete purchase.",
+            "Purchase Failed",
+            "error"
+        );
+
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Purchase";
+    }
+}
+
+//Buy now
+let purchaseUnitPrice = 0;
+
+function updatePurchaseAmount() {
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("price");
+
+    if (!quantityInput || !priceInput) return;
+
+    const quantity = Number(quantityInput.value);
+
+    if (!Number.isFinite(quantity) || quantity < 1) {
+        priceInput.value = 0;
+        return;
+    }
+
+    priceInput.value = Number((purchaseUnitPrice * quantity).toFixed(2));
+}
+
+async function loadPurchaseDetails() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    const id = params.get("id");
+    const quantity = Math.max(1, Number(params.get("quantity")) || 1);
+
+    if (!id) return;
+
+    try {
+        const response = await fetch(`${API}/product/${id}`);
+        const result = await readJsonResponse(response);
+
+        if (!response.ok) {
+            throw new Error(result.message || "Product not found");
+        }
+
+        const product = result.data || result.product || result;
+
+        purchaseUnitPrice = getNumericPrice(product.price);
+
+        document.getElementById("product_title").value =
+            product.product_title || "";
+
+        document.getElementById("category").value =
+            product.category || "";
+
+        document.getElementById("brand").value =
+            product.brand || "";
+
+        const quantityInput = document.getElementById("quantity");
+        quantityInput.value = quantity;
+
+        updatePurchaseAmount();
+
+        quantityInput.oninput = updatePurchaseAmount;
+        quantityInput.onchange = () => {
+            if (!Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 1) {
+                quantityInput.value = 1;
+            }
+            updatePurchaseAmount();
+        };
+
+        const imageInput = document.getElementById("image");
+        imageInput.value = product.image || "";
+        imageInput.dataset.image = product.image || "";
+
+        const preview = document.getElementById("imagePreview");
+
+        if (product.image) {
+            preview.src = getImageUrl(product.image);
+            preview.style.display = "block";
+        }
+
+    } catch (error) {
+        console.error("Purchase details error:", error);
+
+        showValidation(error.message, "Error", "error");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // Run only on Purchase page
+    if (document.querySelector(".purchase-container")) {
+        loadPurchaseDetails();
+    }
+
+});
+function buyNow(product) {
+    if (!product || !product._id) {
+        showValidation("Product ID not found.", "Error", "error");
+        return;
+    }
+
+    const params = new URLSearchParams({
+        id: product._id,
+        quantity: 1
+    });
+
+    window.location.href = `./Purchase.html?${params.toString()}`;
 }

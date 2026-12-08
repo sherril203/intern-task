@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="admin.css">
-    <title>Admin</title>
+    <title>post or update form</title>
 </head>
 
 <body>
@@ -20,18 +20,21 @@
             <div class="sidebar-upper">
 
                 <p>
-                    <a href="./Admin.html" class="link"  style="color: white;"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    <a href="./Admin.html" class="link" style="color: white;"><i class="fa-solid fa-gauge"></i>
+                        Dashboard</a>
                 </p>
 
                 <p>
-                    <a href="./AdminProducts.html" class="link"  style="color: white;">
-                         <i class="fa-solid fa-basket-shopping"></i>  Products</a>
-                </p>
-<p>
-                    <a href="./Feedback.html" class="link"  style="color: white;"> <i class="fa-solid fa-comments"></i> Feedback</a>
+                    <a href="./AdminProducts.html" class="link" style="color: white;">
+                        <i class="fa-solid fa-basket-shopping"></i> Products</a>
                 </p>
                 <p>
-                    <a href="./profile.html" class="link"  style="color: white; "><i class="fa-regular fa-circle-user"></i> Profile</a>
+                    <a href="./Feedback.html" class="link" style="color: white;"> <i class="fa-solid fa-comments"></i>
+                        Feedback</a>
+                </p>
+                <p>
+                    <a href="./profile.html" class="link" style="color: white; "><i
+                            class="fa-regular fa-circle-user"></i> Profile</a>
                 </p>
 
             </div>
@@ -40,10 +43,12 @@
             <div class="sidebar-bottom">
 
                 <p>
-                    <a href="./index.html" class="link"  style="color: white;"><i class="fa-solid fa-shop"></i> View Shop</a>
+                    <a href="./index.html" class="link" style="color: white;"><i class="fa-solid fa-shop"></i> View
+                        Shop</a>
                 </p>
 
-                   <p onclick="logout()"><a  class="link"  style="color: white;"> <i class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
+                <p onclick="logout()"><a class="link" style="color: white;"> <i
+                            class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
 
             </div>
 
@@ -51,16 +56,17 @@
 
         <!-- Main Dashboard -->
         <div class="main-content">
-            <form class="formdata product-form"
-      onsubmit="post(event)"
-      enctype="multipart/form-data">
+            <form class="formdata product-form" onsubmit="post(event)" enctype="multipart/form-data">
                 <p style="display: flex; justify-content: center; font-weight: bold;">post Products</p>
-                <div>
-                    <label for="">Image</label>
-                    <input type="file" id="image" name="image" accept="image/*" required>
-                    <p id="imageName"></p>
+              <div>
+    <label for="image">Image</label>
 
-                </div>
+    <input
+        type="file"id="image" name="image" accept="image/*">
+    <img
+        id="imagePreview" src="" alt="Product Preview"
+        style="display:none;width:100px;height:100px;object-fit:cover;margin-top:10px;border-radius:8px;">
+</div>
                 <div>
                     <label for="">Product name</label>
                     <input type="text" id="product_title">
@@ -83,12 +89,12 @@
                 </div>
                 <div>
                     <label for="quantity">Quantity</label>
-                    <input type="number" id="quantity"  required>
+                    <input type="number" id="quantity" required>
                 </div>
 
                 <div>
                     <label for="status">Status</label>
-                    <input type="text" id="status" >
+                    <input type="text" id="status">
                 </div>
                 <div>
                     <button class="form-submit" id="submitBtn" type="submit">Submit</button>
@@ -99,10 +105,31 @@
         </div>
 
     </div>
-<script src="./config.js"></script>
+    <!-- Common Center Popup -->
+<div class="validation-overlay" id="validationPopup">
+    <div class="validation-modal">
+
+        <div class="validation-icon" id="validationIcon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+
+        <h3 id="validationTitle">Notification</h3>
+
+        <p id="validationMessage">Please check your details.</p>
+
+        <div class="validation-actions">
+            <button type="button" id="validationCancel">Cancel</button>
+            <button type="button" id="validationConfirm">Confirm</button>
+            <button type="button" id="validationClose">Okay</button>
+        </div>
+
+    </div>
+</div>
+ <script src="./config.js"></script>
 <script src="./auth.js"></script>
 <script src="./script.js"></script>
-<script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+<script src="./admin.js"></script>
+    <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
 </body>
 
 </html>

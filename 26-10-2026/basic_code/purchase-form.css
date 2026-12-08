@@ -1,0 +1,248 @@
+
+/* ==================================
+   PURCHASE FORM DASHBOARD
+================================== */
+
+.purchase-dashboard {
+    min-height: 100vh;
+    background: #f4f7fb;
+    padding: 35px 20px;
+    box-sizing: border-box;
+}
+
+.purchase-main {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Main Form */
+
+.purchase-container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+.purchase-heading {
+    text-align: center;
+    font-size: 25px;
+    color: #1e293b;
+    margin: 0 0 30px;
+}
+
+/* Two Column Layout */
+
+.purchase-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+/* Sections */
+
+.purchase-product-section,
+.purchase-customer-section {
+    padding: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.purchase-section-title {
+    font-size: 18px;
+    color: #2563eb;
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #dbe3ef;
+}
+
+/* Input Fields */
+
+.purchase-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 17px;
+}
+
+.purchase-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.purchase-field input,
+.purchase-field textarea,
+.purchase-field select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.purchase-field input:focus,
+.purchase-field textarea:focus,
+.purchase-field select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.purchase-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.purchase-image-preview {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+/* Submit Button */
+
+.purchase-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.purchase-submit-btn {
+    min-width: 180px;
+    padding: 13px 25px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.purchase-submit-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* ==================================
+   VALIDATION POPUP
+================================== */
+
+.purchase-popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.purchase-popup-overlay.show {
+    display: flex;
+}
+
+.purchase-popup-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+}
+
+.purchase-popup-icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+    color: #f59e0b;
+}
+
+.purchase-popup-box h3 {
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.purchase-popup-box p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.purchase-popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.purchase-popup-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#validationCancel {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+#validationConfirm,
+#validationClose {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* ==================================
+   RESPONSIVE DESIGN
+================================== */
+
+@media (max-width: 768px) {
+
+    .purchase-dashboard {
+        padding: 20px 12px;
+    }
+
+    .purchase-container {
+        padding: 20px;
+    }
+
+    .purchase-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-product-section,
+    .purchase-customer-section {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .purchase-heading {
+        font-size: 21px;
+    }
+
+    .purchase-submit-btn {
+        width: 100%;
+    }
+
+    .purchase-popup-actions {
+        flex-wrap: wrap;
+    }
+
+}

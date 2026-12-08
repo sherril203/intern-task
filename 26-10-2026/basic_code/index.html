@@ -142,9 +142,9 @@
                     <i class="fa-solid fa-cart-shopping"></i> Add to Cart
                     </button>
 
-                    <button class="buy" type="button">
-                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
-                    </button>
+                  <button class="buy" type="button">
+    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+</button>
 
                 </div>
 
@@ -223,12 +223,35 @@
     <button type="button" class="side-cart-checkout" onclick="goToCart()">
         Go to Cart
     </button>
-
 </aside>
-    <!-- JavaScript -->
-    <script src="./config.js"></script>
-    <script src="./script.js"></script>
-    <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+</aside>
+
+<!-- Common Center Popup -->
+<div class="validation-overlay" id="validationPopup">
+    <div class="validation-modal">
+
+        <div class="validation-icon" id="validationIcon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+
+        <h3 id="validationTitle">Notification</h3>
+
+        <p id="validationMessage">Please check your details.</p>
+
+        <button type="button" id="validationClose">
+            Okay
+        </button>
+
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script src="./config.js"></script>
+<script src="./script.js"></script>
+<script src="https://kit.fontawesome.com/8872bf04b0.js"
+    crossorigin="anonymous"></script>
+
+</body>
 
 </body>
 
