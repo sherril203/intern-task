@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="admin.css">
+
+    <title>Admin Products</title>
+</head>
+
+<body>
+
+    <div class="admin">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h2>Admin</h2>
+
+            <!-- Sidebar Navigation -->
+            <div class="sidebar-upper">
+
+                <p>
+                    <a href="./Admin.html" class="link" style="color: white;"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                </p>
+
+                <p>
+                    <a href="./AdminProducts.html" class="link"  style="color: white;">
+                         <i class="fa-solid fa-basket-shopping"></i> Products</a>
+                </p>
+<p>
+                    <a href="./Feedback.html" class="link"  style="color: white;"> <i class="fa-solid fa-comments"></i> Feedback</a>
+                </p>
+                <p>
+                    <a href="./Order.html" class="link"  style="color: white; "><i class="fa-solid fa-box"></i>Order</a>
+                </p>
+               <p>
+                    <a href="./profile.html" class="link"  style="color: white; "><i class="fa-regular fa-circle-user"></i> Profile</a>
+                </p>
+            </div>
+
+            <!-- Sidebar Bottom -->
+            <div class="sidebar-bottom">
+
+                <p>
+                    <a href="./index.html" class="link"  style="color: white;"><i class="fa-solid fa-shop"></i> View Shop</a>
+                </p>
+
+                   <p onclick="logout()"><a  class="link"  style="color: white;"> <i class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <h2>Orders</h2>
+
+
+            <!-- Product Management -->
+            <section class="admin-orders-section">
+
+    <div class="admin-orders-header">
+        <h3>Customer Orders</h3>
+    </div>
+
+    <div class="admin-orders-scroll">
+
+        <div class="admin-orders-heading">
+            <span>Image</span>
+            <span>Product Name</span>
+            <span>Category</span>
+            <span>Brand</span>
+            <span>Price</span>
+            <span>Quantity</span>
+            <span>Customer Name</span>
+            <span>Email</span>
+            <span>Phone</span>
+            <span>Address</span>
+            <span>Payment</span>
+            <span>Status</span>
+        </div>
+
+        <div id="adminOrdersList"></div>
+
+    </div>
+</section>
+
+        </main>
+
+    </div>
+<!-- Validation Popup -->
+<div class="validation-popup" id="validationPopup">
+    <div class="validation-content">
+        <div id="validationIcon"></div>
+        <h3 id="validationTitle"></h3>
+        <p id="validationMessage"></p>
+
+        <div class="validation-actions">
+            <button id="validationCancel" type="button">Cancel</button>
+            <button id="validationConfirm" type="button">Delete</button>
+            <button id="validationClose" type="button">OK</button>
+        </div>
+    </div>
+</div>
+    <!-- JavaScript -->
+<script src="./config.js"></script>
+<script src="./auth.js"></script>
+<script src="script.js"></script>
+<script src="admin.js"></script>
+<script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+
+
+</body>
+
+</html>

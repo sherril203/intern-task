@@ -464,3 +464,78 @@ function initializeAdminApp() {
 }
 
 document.addEventListener("DOMContentLoaded", initializeAdminApp);
+// getting order data in admin
+async function getAdminOrders() {
+    const ordersList = document.getElementById("adminOrdersList");
+
+    if (!ordersList) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        ordersList.innerHTML = "<p>Please login first.</p>";
+        return;
+    }
+
+    ordersList.innerHTML = "<p>Loading orders...</p>";
+
+    try {
+        const response = await fetch(`${API}/getpurchaseall`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Failed to fetch orders");
+        }
+
+        const orders = result.data;
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+            ordersList.innerHTML = "<p>No orders found.</p>";
+            return;
+        }
+
+        ordersList.innerHTML = orders.map(order => `
+            <div class="admin-order-row">
+
+                <img
+                    class="admin-order-image"
+                    src="${getImageUrl(order.product_image)}"
+                    alt="Product"
+                    onerror="this.src='./logo/favicon.ico'"
+                >
+
+                <span>${order.product_name || "N/A"}</span>
+                <span>${order.Category || "N/A"}</span>
+                <span>${order.Brand || "N/A"}</span>
+                <span>₹${Number(order.price || 0).toLocaleString("en-IN")}</span>
+                <span>${order.Quantity || 0}</span>
+                <span>${order.customer_name || "N/A"}</span>
+                <span>${order.email || "N/A"}</span>
+                <span>${order.phone_no || "N/A"}</span>
+                <span>${order.address || "N/A"}</span>
+                <span>${order.mode_of_payment || "N/A"}</span>
+
+                <span class="admin-order-status ${
+                    order.status === "Cancelled"
+                        ? "admin-order-cancelled"
+                        : "admin-order-purchased"
+                }">
+                    ${order.status || "Purchased"}
+                </span>
+
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Admin Orders Error:", error);
+        ordersList.innerHTML = `<p>${error.message}</p>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", getAdminOrders);

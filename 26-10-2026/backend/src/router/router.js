@@ -45,6 +45,8 @@ router.post('/purchase', verifyToken, purchase.postPurchaseData);
 router.get('/getpurchase', verifyToken, purchase.getPurchaseData);
 // Get purchase by ID
 router.get('/purchase/:id', verifyToken, purchase.getPurchaseById);
+// Admin - All customer orders
+router.get('/getpurchaseall', verifyToken, purchase.getAllPurchaseData);
 // Delete purchase
 router.delete('/purchase/:id', verifyToken, purchase.deletePurchaseData);
 router.patch('/purchase/:id/cancel',verifyToken,purchase.cancelPurchase);

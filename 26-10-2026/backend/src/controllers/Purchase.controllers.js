@@ -190,11 +190,31 @@ const cancelPurchase = async (req, res) => {
         });
     }
 };
+// Get all customer orders for Admin
+const getAllPurchaseData = async (req, res) => {
+    try {
+        const display = await PurchaseModel.find()
+            .populate('userId', 'username email')
+            .sort({ _id: -1 });
+
+        return res.status(200).json({
+            data: display
+        });
+
+    } catch (err) {
+        console.error("Get All Purchase Error:", err);
+
+        return res.status(500).json({
+            message: err.message
+        });
+    }
+};
 
 module.exports = {
     postPurchaseData,
     getPurchaseData,
     getPurchaseById,
     deletePurchaseData,
-    cancelPurchase
+    cancelPurchase,
+    getAllPurchaseData 
 };
