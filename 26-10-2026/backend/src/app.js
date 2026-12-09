@@ -15,7 +15,9 @@ app.use('/files', express.static(imagePath));
 app.get("/", (req, res) => {
     res.send("api is working");
 });
-
+router.get('/getpurchase-test', (req, res) => {
+    res.json({ message: "Purchase route is working" });
+});
 
 app.use(router);
 

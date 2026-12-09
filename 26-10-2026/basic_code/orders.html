@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/ico" href="./logo/favicon.ico">
+    <link rel="stylesheet" href="./index.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <title>My orders</title>
+</head>
+
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
+            <img src="./logo/favicon.ico" alt="">
+            <p style="font-family:cursive;font-weight:bold;">
+                <a href="index.html" class="link" style="color:black">
+                    ProductWorld
+                </a>
+            </p>
+        </div>
+
+        <ul>
+            <li class="list">
+                <a href="index.html" class="link">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+            </li>
+
+            <li class="list">
+                <a href="Products.html" class="link">
+                    <i class="fa-solid fa-basket-shopping"></i> Products
+                </a>
+            </li>
+
+            <li class="list">
+                <a href="Contact.html" class="link">
+                    <i class="fa-solid fa-comments"></i> Contact
+                </a>
+            </li>
+        </ul>
+
+        <div style="display:flex;align-items:center;gap:20px;">
+
+            <!-- Cart -->
+            <a href="javascript:void(0)" class="link" id="cartToggle">
+                <i class="fa-solid fa-cart-shopping"></i>
+                Cart (<span id="cartCount">0</span>)
+            </a>
+
+            <!-- Login Button -->
+            <button id="authBtn" onclick="handleAuth()">
+                <i class="fa-regular fa-circle-user"></i>
+                <span id="authText">Login</span>
+            </button>
+
+            <!-- Hamburger -->
+            <div class="menu-container" id="menuContainer" style="display:none;">
+
+                <button type="button" id="menuBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="dropdown-menu" id="dropdownMenu">
+
+                    <a href="orders.html">
+                        <i class="fa-solid fa-box"></i> My Orders
+                    </a>
+
+                    <a href="Cart.html">
+                        <i class="fa-solid fa-cart-shopping"></i> My Cart
+                    </a>
+
+                    <a href="User.html">
+                        <i class="fa-solid fa-user"></i> Profile
+                    </a>
+
+                    <a href="index.html" onclick="logoutUser(event)">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </nav>
+    <!-- PAGE HEADER -->
+    <div class="main">
+        <div>
+            <p style="font-weight:bold; font-size:30px;">Orders</p>
+            <p style="font-size:20px;">Order your products and enjoy</p>
+        </div>
+    </div>
+    <div class="orders-container">
+    <h2>Your Orders</h2>
+
+    <div id="ordersList">
+        <p>Loading your orders...</p>
+    </div>
+</div>   
+    <!-- FOOTER -->
+    <div class="footer">
+
+        <p style="font-weight:bold;">ProductWorld</p>
+        <p>Purchase and enjoy</p>
+        <p>2026 All rights reserved</p>
+
+    </div>
+    <!-- SCRIPTS -->
+    <script src="./config.js"></script>
+    <script src="./script.js"></script>
+
+</body>
+
+</html>

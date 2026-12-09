@@ -42,13 +42,10 @@ router.delete('/contact/:id', Contactform.deleteContact);
 // Create purchase
 router.post('/purchase', verifyToken, purchase.postPurchaseData);
 // Get all purchases
-router.get('/purchase', verifyToken, purchase.getPurchaseData);
+router.get('/getpurchase', verifyToken, purchase.getPurchaseData);
 // Get purchase by ID
 router.get('/purchase/:id', verifyToken, purchase.getPurchaseById);
 // Delete purchase
 router.delete('/purchase/:id', verifyToken, purchase.deletePurchaseData);
 
-router.get('/test', (req, res) => {
-    res.send("Router is working");
-});
 module.exports=router

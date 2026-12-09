@@ -6,7 +6,7 @@ const PurchaseSchema= new mongoose.Schema({
     Brand:{type:String},
     Quantity:{type:Number},
     price:{type:Number},
-    userId: {type: mongoose.Schema.Types.ObjectId,ref: "User",required: true},
+    userId: {type: mongoose.Schema.Types.ObjectId,ref: "user",required: true},
     customer_name:{type:String},
     email:{type:String},
     phone_no:{type:String},

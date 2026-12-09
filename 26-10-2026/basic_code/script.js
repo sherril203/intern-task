@@ -157,7 +157,10 @@ function initializeApp() {
     if (document.getElementById("profileName")) {
         loadUserProfile();
     }
-
+// My Orders page
+if (pageName === "orders.html") {
+    getOrders();
+}
     // Checkout
     const checkoutButton = document.getElementById("checkoutBtn");
 
@@ -1606,13 +1609,23 @@ async function postpurchase(event) {
         return;
     }
 
+    if (purchaseMaxStock !== null && purchaseMaxStock <= 0) {
+        showValidation("This product is currently out of stock.", "Out of Stock", "error");
+        return;
+    }
+
+    if (purchaseMaxStock !== null && quantity > purchaseMaxStock) {
+        showValidation(`Only ${purchaseMaxStock} item(s) available in stock.`, "Stock Limit Exceeded", "error");
+        return;
+    }
+
     if (!Number.isFinite(price) || price <= 0) {
         showValidation("Please enter a valid price.", "Invalid Price", "error");
         return;
     }
 
     const fields = {
-product_image: document.getElementById("image").dataset.image || "",
+        product_image: document.getElementById("image").dataset.image || document.getElementById("image").value || "",
         product_name: document.getElementById("product_title").value.trim(),
         Category: document.getElementById("category").value.trim(),
         Brand: document.getElementById("brand").value.trim(),
@@ -1634,6 +1647,16 @@ product_image: document.getElementById("image").dataset.image || "",
             );
             return;
         }
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email)) {
+        showValidation("Please enter a valid email address.", "Invalid Email", "error");
+        return;
+    }
+
+    if (!/^\d{10}$/.test(fields.phone_no)) {
+        showValidation("Please enter a valid 10-digit phone number.", "Invalid Phone Number", "error");
+        return;
     }
 
     const submitBtn = document.getElementById("submitBtn");
@@ -1683,6 +1706,7 @@ product_image: document.getElementById("image").dataset.image || "",
 
 //Buy now
 let purchaseUnitPrice = 0;
+let purchaseMaxStock = null;
 
 function updatePurchaseAmount() {
     const quantityInput = document.getElementById("quantity");
@@ -1707,7 +1731,10 @@ async function loadPurchaseDetails() {
     const id = params.get("id");
     const quantity = Math.max(1, Number(params.get("quantity")) || 1);
 
-    if (!id) return;
+    if (!id) {
+        showValidation("No product selected for purchase.", "Product Missing", "error");
+        return;
+    }
 
     try {
         const response = await fetch(`${API}/product/${id}`);
@@ -1720,6 +1747,8 @@ async function loadPurchaseDetails() {
         const product = result.data || result.product || result;
 
         purchaseUnitPrice = getNumericPrice(product.price);
+        const hasStockField = product.quantity !== undefined || product.Quantity !== undefined;
+        purchaseMaxStock = hasStockField ? getQuantity(product) : null;
 
         document.getElementById("product_title").value =
             product.product_title || "";
@@ -1732,6 +1761,10 @@ async function loadPurchaseDetails() {
 
         const quantityInput = document.getElementById("quantity");
         quantityInput.value = quantity;
+
+        if (purchaseMaxStock !== null && purchaseMaxStock > 0) {
+            quantityInput.max = purchaseMaxStock;
+        }
 
         updatePurchaseAmount();
 
@@ -1752,6 +1785,10 @@ async function loadPurchaseDetails() {
         if (product.image) {
             preview.src = getImageUrl(product.image);
             preview.style.display = "block";
+        }
+
+        if (purchaseMaxStock !== null && purchaseMaxStock <= 0) {
+            showValidation("This product is currently out of stock.", "Out of Stock", "error");
         }
 
     } catch (error) {
@@ -1782,3 +1819,111 @@ function buyNow(product) {
 
     window.location.href = `./Purchase.html?${params.toString()}`;
 }
+//order
+// Get logged-in user's orders
+// const getPurchaseData = async (req, res) => {
+//     try {
+//         const userId = req.user.id;
+
+//         const display = await PurchaseModel.find({ userId })
+//             .sort({ _id: -1 });
+
+//         return res.status(200).json({
+//             data: display
+//         });
+
+//     } catch (err) {
+//         console.error("Error in get purchase:", err);
+
+//         return res.status(500).json({
+//             message: err.message
+//         });
+//     }
+// };
+
+// ============================================================
+// MY ORDERS
+// ============================================================
+async function getOrders() {
+    const ordersList = document.getElementById("ordersList");
+    if (!ordersList) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        ordersList.innerHTML = "<p>Please login to view your orders.</p>";
+        return;
+    }
+
+    ordersList.innerHTML = "<p>Loading your orders...</p>";
+
+    try {
+        console.log("API:", API);
+        console.log("Token exists:", !!token);
+
+        const response = await fetch(`${API}/getpurchase`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const responseText = await response.text();
+
+        console.log("Requested URL:", response.url);
+        console.log("Status:", response.status);
+        console.log("Backend response:", responseText);
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP ${response.status}: ${responseText}`
+            );
+        }
+
+        const result = JSON.parse(responseText);
+        const orders = result.data;
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+            ordersList.innerHTML = "<h3>No orders found!</h3>";
+            return;
+        }
+
+        ordersList.innerHTML = orders.map((order, index) => {
+            const total =
+                Number(order.price || 0) *
+                Number(order.Quantity || 0);
+
+            return `
+                <div class="order-card">
+                    <div class="order-heading">
+                        <h3>Order #${index + 1}</h3>
+                        <span>Purchased</span>
+                    </div>
+
+                    <div class="order-product">
+                        <img src="${getImageUrl(order.product_image)}"
+                             alt="${order.product_name || 'Product'}"
+                             onerror="this.src='./logo/favicon.ico'">
+
+                        <div class="product-info">
+                            <h3>${order.product_name || "N/A"}</h3>
+                            <p>Category: ${order.Category || "N/A"}</p>
+                            <p>Brand: ${order.Brand || "N/A"}</p>
+                            <p>Quantity: ${order.Quantity || 0}</p>
+                            <p>Price: ${formatPrice(order.price)}</p>
+                        </div>
+                    </div>
+                    <div class="order-footer">
+                        <h3>Total Amount: ${formatPrice(total)}</h3>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Get Orders Error:", error);
+        ordersList.innerHTML = `<p>${error.message}</p>`;
+    }
+}
+
+

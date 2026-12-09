@@ -84,8 +84,9 @@ const postPurchaseData = async (req, res) => {
 // Get all purchase details
 const getPurchaseData = async (req, res) => {
     try {
+        const userId = req.user.id;
 
-        const display = await PurchaseModel.find()
+        const display = await PurchaseModel.find({ userId })
             .populate('userId', 'username email')
             .sort({ _id: -1 });
 
