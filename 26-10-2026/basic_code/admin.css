@@ -1014,10 +1014,11 @@ input {
 .admin-order-row {
     display: grid;
     grid-template-columns: 60px 120px 90px 80px 75px 65px 110px 150px 100px 140px 110px 100px;
+    column-gap: 20px;
     align-items: center;
-    gap: 8px;
-    min-width: 1200px;
-    padding: 12px;
+    min-width: 1400px;
+    padding: 15px;
+    box-sizing: border-box;
 }
 
 .admin-orders-heading {
@@ -1033,18 +1034,23 @@ input {
     font-size: 13px;
 }
 
+.admin-order-row > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-orders-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
 .admin-order-status {
     white-space: nowrap;
     width: fit-content;
 }
 
-.admin-order-row span {
-    overflow-wrap: anywhere;
-}
-
 .admin-order-image {
-    width: 55px;
-    height: 55px;
+    width: 80px;
+    height: 80px;
     object-fit: contain;
     border-radius: 6px;
     background: #f9fafb;
