@@ -159,11 +159,42 @@ const deletePurchaseData = async (req, res) => {
         });
     }
 };
+const cancelPurchase = async (req, res) => {
+    try {
+        const order = await PurchaseModel.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.user.id,
+                status: "Purchased"
+            },
+            {
+                $set: { status: "Cancelled" }
+            },
+            { new: true }
+        );
 
+        if (!order) {
+            return res.status(404).json({
+                message: "Order not found or already cancelled"
+            });
+        }
+
+        res.status(200).json({
+            message: "Order cancelled successfully",
+            data: order
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
 
 module.exports = {
     postPurchaseData,
     getPurchaseData,
     getPurchaseById,
-    deletePurchaseData
+    deletePurchaseData,
+    cancelPurchase
 };

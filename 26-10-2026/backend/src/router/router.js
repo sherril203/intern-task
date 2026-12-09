@@ -47,5 +47,5 @@ router.get('/getpurchase', verifyToken, purchase.getPurchaseData);
 router.get('/purchase/:id', verifyToken, purchase.getPurchaseById);
 // Delete purchase
 router.delete('/purchase/:id', verifyToken, purchase.deletePurchaseData);
-
+router.patch('/purchase/:id/cancel',verifyToken,purchase.cancelPurchase);
 module.exports=router

@@ -1894,30 +1894,42 @@ async function getOrders() {
                 Number(order.Quantity || 0);
 
             return `
-                <div class="order-card">
-                    <div class="order-heading">
-                        <h3>Order #${index + 1}</h3>
-                        <span>Purchased</span>
-                    </div>
+    <div class="order-card">
+        <div class="order-heading">
+            <h3>Order #${index + 1}</h3>
+            <span>Purchased</span>
+        </div>
 
-                    <div class="order-product">
-                        <img src="${getImageUrl(order.product_image)}"
-                             alt="${order.product_name || 'Product'}"
-                             onerror="this.src='./logo/favicon.ico'">
+        <div class="order-product">
+            <img src="${getImageUrl(order.product_image)}"
+                 alt="${order.product_name || 'Product'}"
+                 onerror="this.src='./logo/favicon.ico'">
 
-                        <div class="product-info">
-                            <h3>${order.product_name || "N/A"}</h3>
-                            <p>Category: ${order.Category || "N/A"}</p>
-                            <p>Brand: ${order.Brand || "N/A"}</p>
-                            <p>Quantity: ${order.Quantity || 0}</p>
-                            <p>Price: ${formatPrice(order.price)}</p>
-                        </div>
-                    </div>
-                    <div class="order-footer">
-                        <h3>Total Amount: ${formatPrice(total)}</h3>
-                    </div>
-                </div>
-            `;
+            <div class="product-info">
+                <h3>${order.product_name || "N/A"}</h3>
+                <p>Category: ${order.Category || "N/A"}</p>
+                <p>Brand: ${order.Brand || "N/A"}</p>
+                <p>Quantity: ${order.Quantity || 0}</p>
+                <p>Price: ${formatPrice(order.price)}</p>
+                <p>Mode of Payment: ${order.mode_of_payment || "N/A"}</p>
+            </div>
+        </div>
+
+        <div>
+        <button
+    class="cancel-order-btn"
+    onclick="cancelOrder('${order._id}', this)"
+    ${order.status === "Cancelled" ? "disabled" : ""}
+>
+    ${order.status === "Cancelled" ? "Cancelled" : "Cancel Order"}
+</button>
+        </div>
+
+        <div class="order-footer">
+            <h3>Total Amount: ${formatPrice(total)}</h3>
+        </div>
+    </div>
+`;
         }).join("");
 
     } catch (error) {
@@ -1925,5 +1937,28 @@ async function getOrders() {
         ordersList.innerHTML = `<p>${error.message}</p>`;
     }
 }
+async function cancelOrder(orderId, button) {
+    const token = localStorage.getItem("token");
 
+    try {
+        const response = await fetch(`${API}/purchase/${orderId}/cancel`, {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
 
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        button.innerText = "Cancelled";
+        button.disabled = true;
+        button.classList.add("cancelled");
+
+    } catch (error) {
+        alert(error.message);
+    }
+}

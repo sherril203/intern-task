@@ -11,7 +11,12 @@ const PurchaseSchema= new mongoose.Schema({
     email:{type:String},
     phone_no:{type:String},
     address:{type:String},
-    mode_of_payment:{type:String}
+    mode_of_payment:{type:String},
+    status: {
+    type: String,
+    enum: ["Purchased", "Cancelled"],
+    default: "Purchased"
+}
 })
 const PurchaseModel=mongoose.model('purchase',PurchaseSchema)
 module.exports={PurchaseModel}
