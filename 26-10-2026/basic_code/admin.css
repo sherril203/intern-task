@@ -1049,11 +1049,12 @@ input {
 }
 
 .admin-order-image {
-    width: 80px;
+  width: 80px;
     height: 80px;
     object-fit: contain;
-    border-radius: 6px;
-    background: #f9fafb;
+    border-radius: 8px;
+    background: #F8FAFC;
+    padding: 5px
 }
 
 .admin-order-status {
