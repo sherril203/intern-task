@@ -54,7 +54,7 @@ const postPurchaseData = async (req, res) => {
         }
 
         // One order ID for all products
-        const orderId = new mongoose.Types.ObjectId().toString();
+        const orderId = crypto.randomUUID();
 
         const purchaseItems = products.map(product => ({
             userId: req.user.id,
