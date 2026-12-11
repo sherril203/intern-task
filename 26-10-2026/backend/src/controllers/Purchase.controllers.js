@@ -1,5 +1,5 @@
 const { PurchaseModel } = require('../models/Purchase.model');
-
+const mongoose = require("mongoose");
 
 const postPurchaseData = async (req, res) => {
     try {

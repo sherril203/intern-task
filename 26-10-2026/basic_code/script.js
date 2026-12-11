@@ -2173,14 +2173,13 @@ async function postCartPurchase(event) {
         showValidation("Please enter a valid 10-digit phone number.", "Invalid Phone", "error");
         return;
     }
-
 const purchaseData = {
     products: cartPurchaseItems.map(item => ({
         product_image: item.image || "",
         product_name: item.product_title || "",
         Category: item.category || "",
         Brand: item.brand || "",
-        Quantity: Number(product.Quantity ?? product.quantity),
+        Quantity: Number(item.quantity),
         price: getNumericPrice(item.price)
     })),
     ...customer
