@@ -1,18 +1,9 @@
-// PRODUCTWORLD - MAIN SCRIPT
-// Organized common functions, product pages, cart, auth and admin
-// ============================================================
-
 
 const productParams = new URLSearchParams(window.location.search);
 const editId = productParams.get("id");
 
 let allProducts = [];
 let displayedProducts = [];
-
-
-// ============================================================
-// COMMON HELPERS
-// ============================================================
 
 function getPageName() {
     return window.location.pathname.split("/").pop().toLowerCase();
@@ -70,9 +61,35 @@ function getStockStatus(quantity) {
 }
 
 function getCartQuantity(item) {
-    return Math.max(1, Number(item.quantity) || 1);
+    const quantity = Number(item.quantity ?? item.Quantity);
+    return Number.isInteger(quantity) && quantity >= 1
+        ? quantity
+        : 0;
 }
+async function updateCartQuantity(id, quantity) {
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+        throw new Error("Please login first.");
+    }
+
+    if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) {
+        throw new Error("Quantity must be at least 1.");
+    }
+
+    const response = await fetch(`${API}/cart/${id}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            quantity: Number(quantity)
+        })
+    });
+
+    return await readJsonResponse(response);
+}
 // ============================================================
 // API DATA FUNCTIONS
 // ============================================================
@@ -94,15 +111,25 @@ async function getAllProducts() {
 
 async function getCartProducts() {
     const token = localStorage.getItem("token");
+
     if (!token) return [];
 
     const response = await fetch(`${API}/cart`, {
         method: "GET",
-        headers: { Authorization: `Bearer ${token}` }
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
     });
 
     const result = await readJsonResponse(response);
-    return Array.isArray(result.data) ? result.data : [];
+
+    console.log("Cart API Response:", result);
+
+    const products = Array.isArray(result)
+        ? result
+        : result.data || result.cart || result.items || result.products;
+
+    return Array.isArray(products) ? products : [];
 }
 
 // ============================================================
@@ -162,11 +189,11 @@ if (pageName === "orders.html") {
     getOrders();
 }
     // Checkout
-    const checkoutButton = document.getElementById("checkoutBtn");
+  const checkoutButton = document.getElementById("checkoutBtn");
 
-    if (checkoutButton) {
-        checkoutButton.addEventListener("click", checkout);
-    }
+if (checkoutButton) {
+    checkoutButton.addEventListener("click", proceedCartPurchase);
+}
 }
 
 
@@ -490,16 +517,20 @@ function updateCartSummary(products) {
 }
 
 async function loadCart() {
-    const productList = document.getElementById("productList");
+        const productList = document.getElementById("productList");
     const template = document.getElementById("cartTemplate");
 
-    if (!productList || !template) return;
+    console.log("Product List:", productList);
+    console.log("Cart Template:", template);
+    console.log("Token:", !!localStorage.getItem("token"));
 
+    if (!productList || !template) {
+        console.error("Cart HTML elements not found!");
+        return;
+    }
     if (!localStorage.getItem("token")) {
         productList.innerHTML = "<p>Please login to view your cart.</p>";
         updateCartSummary([]);
-        const count = document.getElementById("cartCount");
-        if (count) count.textContent = "0";
         return;
     }
 
@@ -507,14 +538,9 @@ async function loadCart() {
 
     try {
         const products = await getCartProducts();
+
         productList.innerHTML = "";
         updateCartSummary(products);
-
-        const totalItems = products.reduce(
-            (sum, item) => sum + getCartQuantity(item), 0
-        );
-        const cartCount = document.getElementById("cartCount");
-        if (cartCount) cartCount.textContent = totalItems;
 
         if (!products.length) {
             productList.innerHTML = "<p>Your cart is empty!</p>";
@@ -523,35 +549,152 @@ async function loadCart() {
 
         products.forEach(item => {
             const fragment = template.content.cloneNode(true);
-            const image = fragment.querySelector("img");
-            const category = fragment.querySelector(".category");
-            const title = fragment.querySelector(".title");
-            const price = fragment.querySelector(".price");
-            const removeButton = fragment.querySelector(".cart");
-            const buyButton = fragment.querySelector(".buy");
 
+         const image = fragment.querySelector(".pw-cart-item-image");
+            const category = fragment.querySelector(".pw-cart-item-category");
+            const title = fragment.querySelector(".pw-cart-item-title");
+            const price = fragment.querySelector(".pw-cart-item-price");
+
+            const quantityText = fragment.querySelector(".pw-cart-quantity-value");
+       const minusButton = fragment.querySelector(".pw-cart-quantity-minus");
+const plusButton = fragment.querySelector(".pw-cart-quantity-plus");
+
+            const removeButton = fragment.querySelector(".pw-cart-remove");
+            const buyButton = fragment.querySelector(".pw-cart-buy");
+
+            const quantity = getCartQuantity(item);
+
+            // Product details
             if (image) {
                 image.src = getImageUrl(item.image);
                 image.alt = item.product_title || "Product";
-                image.onerror = function () { this.style.display = "none"; };
+                image.onerror = function () {
+                    this.style.display = "none";
+                };
             }
 
-            if (category) category.textContent = item.category || "";
-            if (title) title.textContent = item.product_title || "";
+            if (category) {
+                category.textContent = item.category || "Uncategorized";
+            }
+
+            if (title) {
+                title.textContent = item.product_title || "Product";
+            }
+
             if (price) {
-                price.textContent = `${formatPrice(item.price)} × ${getCartQuantity(item)}`;
+                price.textContent = formatPrice(item.price);
             }
 
-            if (removeButton) {
-                removeButton.addEventListener("click", () => removeCartProduct(item));
+            if (quantityText) {
+                quantityText.textContent = quantity;
             }
-            if (buyButton) buyButton.addEventListener("click", checkout);
+
+
+let currentQuantity = quantity;
+
+// Minus quantity
+if (minusButton) {
+    minusButton.disabled = currentQuantity <= 1;
+
+    minusButton.addEventListener("click", async () => {
+        if (currentQuantity <= 1) return;
+
+        const newQuantity = currentQuantity - 1;
+
+        minusButton.disabled = true;
+        plusButton.disabled = true;
+
+        try {
+            await updateCartQuantity(item._id, newQuantity);
+
+            // Update frontend only - no reload
+            currentQuantity = newQuantity;
+            item.quantity = newQuantity;
+
+            quantityText.textContent = currentQuantity;
+            minusButton.disabled = currentQuantity <= 1;
+
+            if (price) {
+                price.textContent = formatPrice(
+                    getNumericPrice(item.price) * currentQuantity
+                );
+            }
+
+            updateCartSummary(products);
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            plusButton.disabled = false;
+            minusButton.disabled = currentQuantity <= 1;
+        }
+    });
+}
+
+// Plus quantity
+if (plusButton) {
+    plusButton.addEventListener("click", async () => {
+        const newQuantity = currentQuantity + 1;
+
+        minusButton.disabled = true;
+        plusButton.disabled = true;
+
+        try {
+            await updateCartQuantity(item._id, newQuantity);
+
+            // Update frontend only - no reload
+            currentQuantity = newQuantity;
+            item.quantity = newQuantity;
+
+            quantityText.textContent = currentQuantity;
+            minusButton.disabled = currentQuantity <= 1;
+
+            if (price) {
+                price.textContent = formatPrice(
+                    getNumericPrice(item.price) * currentQuantity
+                );
+            }
+
+            updateCartSummary(products);
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            plusButton.disabled = false;
+            minusButton.disabled = currentQuantity <= 1;
+        }
+    });
+}
+
+
+            // Remove product
+            if (removeButton) {
+                removeButton.addEventListener("click", () => {
+                    removeCartProduct(item);
+                });
+            }
+
+            // Buy Now
+            if (buyButton) {
+                buyButton.addEventListener("click", () => {
+                    const params = new URLSearchParams({
+                        id: item.productId || item.product_id || item._id,
+                        quantity: quantity
+                    });
+
+                    window.location.href =
+                        `./Purchase.html?${params.toString()}`;
+                });
+            }
 
             productList.appendChild(fragment);
         });
+
+        await updateVisibleCartCount();
+
     } catch (error) {
         console.error("Cart loading error:", error);
-        productList.innerHTML = `<p>${error.message || "Unable to load cart products."}</p>`;
+        productList.innerHTML = `<p>${error.message}</p>`;
     }
 }
 
@@ -589,7 +732,7 @@ async function removeCartProduct(item) {
             category: item.category
         });
 
-        localStorage.setItem("recentlyRemoved", JSON.stringify(removedProducts.slice(0, 5)));
+       localStorage.setItem("recentlyRemoved", JSON.stringify(removedProducts.slice(0, 2)));
 
         displayRemovedProducts();
         await refreshCartViews();
@@ -598,51 +741,6 @@ async function removeCartProduct(item) {
        showValidation(error.message);
     }
 }
-
-
-async function updateCartQuantity(id, quantity) {
-    const token = localStorage.getItem("token");
-
-    if (!token) {
-        showValidation("Please login first.");
-        return;
-    }
-
-    if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) {
-        showValidation("Quantity must be at least 1.");
-        return;
-    }
-
-    const url = `${API}/cart/${id}`;
-
-    console.log("Quantity update URL:", url);
-    console.log("Cart ID:", id);
-    console.log("Quantity:", quantity);
-
-    try {
-        const response = await fetch(url, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                quantity: Number(quantity)
-            })
-        });
-
-        const result = await readJsonResponse(response);
-
-        console.log("Cart quantity updated:", result);
-
-        await refreshCartViews();
-
-    } catch (error) {
-        console.error("Quantity update error:", error);
-        alert(error.message);
-    }
-}
-
 
 // Keep this alias if any existing HTML calls changeCartQuantity().
 async function changeCartQuantity(id, quantity) {
@@ -1421,7 +1519,7 @@ function displayRemovedProducts() {
         return;
     }
 
-    removedProducts.forEach(product => {
+    removedProducts.slice(0, 2).forEach(product => {
         const item = document.createElement("div");
         item.className = "removed-item";
 
@@ -1630,7 +1728,7 @@ async function postpurchase(event) {
         Category: document.getElementById("category").value.trim(),
         Brand: document.getElementById("brand").value.trim(),
         Quantity: quantity,
-        price: price,
+       price: purchaseUnitPrice,
         customer_name: document.getElementById("name").value.trim(),
         email: document.getElementById("email").value.trim(),
         phone_no: document.getElementById("phone_number").value.trim(),
@@ -1798,14 +1896,7 @@ async function loadPurchaseDetails() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
 
-    // Run only on Purchase page
-    if (document.querySelector(".purchase-container")) {
-        loadPurchaseDetails();
-    }
-
-});
 function buyNow(product) {
     if (!product || !product._id) {
         showValidation("Product ID not found.", "Error", "error");
@@ -1819,31 +1910,10 @@ function buyNow(product) {
 
     window.location.href = `./Purchase.html?${params.toString()}`;
 }
-//order
-// Get logged-in user's orders
-// const getPurchaseData = async (req, res) => {
-//     try {
-//         const userId = req.user.id;
-
-//         const display = await PurchaseModel.find({ userId })
-//             .sort({ _id: -1 });
-
-//         return res.status(200).json({
-//             data: display
-//         });
-
-//     } catch (err) {
-//         console.error("Error in get purchase:", err);
-
-//         return res.status(500).json({
-//             message: err.message
-//         });
-//     }
-// };
-
 // ============================================================
 // MY ORDERS
 // ============================================================
+
 async function getOrders() {
     const ordersList = document.getElementById("ordersList");
     if (!ordersList) return;
@@ -1858,9 +1928,6 @@ async function getOrders() {
     ordersList.innerHTML = "<p>Loading your orders...</p>";
 
     try {
-        console.log("API:", API);
-        console.log("Token exists:", !!token);
-
         const response = await fetch(`${API}/getpurchase`, {
             method: "GET",
             headers: {
@@ -1868,19 +1935,12 @@ async function getOrders() {
             }
         });
 
-        const responseText = await response.text();
-
-        console.log("Requested URL:", response.url);
-        console.log("Status:", response.status);
-        console.log("Backend response:", responseText);
+        const result = await readJsonResponse(response);
 
         if (!response.ok) {
-            throw new Error(
-                `HTTP ${response.status}: ${responseText}`
-            );
+            throw new Error(result.message || "Failed to load orders");
         }
 
-        const result = JSON.parse(responseText);
         const orders = result.data;
 
         if (!Array.isArray(orders) || orders.length === 0) {
@@ -1888,48 +1948,87 @@ async function getOrders() {
             return;
         }
 
-        ordersList.innerHTML = orders.map((order, index) => {
-            const total =
-                Number(order.price || 0) *
-                Number(order.Quantity || 0);
+        // Group products by orderId
+        const groupedOrders = {};
+
+        orders.forEach(order => {
+            // Old records without orderId remain separate
+            const groupKey = order.orderId || order._id;
+
+            if (!groupedOrders[groupKey]) {
+                groupedOrders[groupKey] = {
+                    orderId: groupKey,
+                    items: [],
+                    status: order.status,
+                    customer_name: order.customer_name,
+                    mode_of_payment: order.mode_of_payment
+                };
+            }
+
+            groupedOrders[groupKey].items.push(order);
+        });
+
+        const orderGroups = Object.values(groupedOrders);
+
+        ordersList.innerHTML = orderGroups.map((group, index) => {
+
+            const total = group.items.reduce((sum, item) => {
+                return sum +
+                    (Number(item.price || 0) *
+                    Number(item.Quantity || 0));
+            }, 0);
+
+            const isCancelled = group.status === "Cancelled";
+
+            const productsHTML = group.items.map(order => `
+                <div class="order-product">
+
+                    <img src="${getImageUrl(order.product_image)}"
+                         alt="${order.product_name || 'Product'}"
+                         onerror="this.src='./logo/favicon.ico'">
+
+                    <div class="product-info">
+                        <h3>${order.product_name || "N/A"}</h3>
+                        <p>Category: ${order.Category || "N/A"}</p>
+                        <p>Brand: ${order.Brand || "N/A"}</p>
+                        <p>Quantity: ${order.Quantity || 0}</p>
+                        <p>Price: ${formatPrice(order.price)}</p>
+                        <p>Mode of Payment: ${order.mode_of_payment || "N/A"}</p>
+                    </div>
+
+                </div>
+            `).join("");
 
             return `
-    <div class="order-card">
-        <div class="order-heading">
-            <h3>Order #${index + 1}</h3>
-            <span>Purchased</span>
-        </div>
+                <div class="order-card">
 
-        <div class="order-product">
-            <img src="${getImageUrl(order.product_image)}"
-                 alt="${order.product_name || 'Product'}"
-                 onerror="this.src='./logo/favicon.ico'">
+                    <div class="order-heading">
+                        <h3>Order #${index + 1}</h3>
+                        <span class="${isCancelled ? 'cancelled-status' : 'purchased-status'}">
+                            ${group.status || "Purchased"}
+                        </span>
+                    </div>
 
-            <div class="product-info">
-                <h3>${order.product_name || "N/A"}</h3>
-                <p>Category: ${order.Category || "N/A"}</p>
-                <p>Brand: ${order.Brand || "N/A"}</p>
-                <p>Quantity: ${order.Quantity || 0}</p>
-                <p>Price: ${formatPrice(order.price)}</p>
-                <p>Mode of Payment: ${order.mode_of_payment || "N/A"}</p>
-            </div>
-        </div>
+                    <div class="order-products">
+                        ${productsHTML}
+                    </div>
 
-        <div>
-        <button
-    class="cancel-order-btn"
-    onclick="cancelOrder('${order._id}', this)"
-    ${order.status === "Cancelled" ? "disabled" : ""}
->
-    ${order.status === "Cancelled" ? "Cancelled" : "Cancel Order"}
-</button>
-        </div>
+                    <div>
+                        <button
+                            class="cancel-order-btn"
+                            onclick="cancelOrder('${group.items[0]._id}', this)"
+                            ${isCancelled ? "disabled" : ""}
+                        >
+                            ${isCancelled ? "Cancelled" : "Cancel Order"}
+                        </button>
+                    </div>
 
-        <div class="order-footer">
-            <h3>Total Amount: ${formatPrice(total)}</h3>
-        </div>
-    </div>
-`;
+                    <div class="order-footer">
+                        <h3>Total Amount: ${formatPrice(total)}</h3>
+                    </div>
+
+                </div>
+            `;
         }).join("");
 
     } catch (error) {
@@ -1937,6 +2036,7 @@ async function getOrders() {
         ordersList.innerHTML = `<p>${error.message}</p>`;
     }
 }
+
 async function cancelOrder(orderId, button) {
     const token = localStorage.getItem("token");
 
@@ -1962,3 +2062,218 @@ async function cancelOrder(orderId, button) {
         alert(error.message);
     }
 }
+//purchase multiple product
+// Cart Purchase
+function proceedCartPurchase() {
+    if (!localStorage.getItem("token")) {
+        showValidation("Please login first.", "Login Required", "error");
+        return;
+    }
+
+    window.location.href = "./Purchase.html?type=cart";
+}
+// Store cart products for checkout
+let cartPurchaseItems = [];
+
+function handlePurchaseSubmit(event) {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("type") === "cart") {
+        postCartPurchase(event);
+    } else {
+        postpurchase(event);
+    }
+}
+
+async function loadCartPurchaseDetails() {
+    const container = document.getElementById("cartPurchaseProducts");
+    const totalInput = document.getElementById("cartPurchaseTotal");
+
+    try {
+        container.innerHTML = "<p>Loading cart products...</p>";
+
+        cartPurchaseItems = await getCartProducts();
+
+        if (!cartPurchaseItems.length) {
+            container.innerHTML = "<p>Your cart is empty!</p>";
+            totalInput.value = formatPrice(0);
+            document.getElementById("submitBtn").disabled = true;
+            return;
+        }
+
+        let total = 0;
+
+        container.innerHTML = cartPurchaseItems.map(item => {
+            const quantity = getCartQuantity(item);
+            const unitPrice = getNumericPrice(item.price);
+            const itemTotal = unitPrice * quantity;
+
+            total += itemTotal;
+
+            return `
+                <div class="cart-purchase-item">
+                    <img src="${getImageUrl(item.image)}"
+                         alt="${item.product_title || "Product"}"
+                         onerror="this.style.display='none'">
+
+                    <div>
+                        <h4>${item.product_title || "Product"}</h4>
+                        <p>Category: ${item.category || "N/A"}</p>
+                        <p>Brand: ${item.brand || "N/A"}</p>
+                        <p>Quantity: ${quantity}</p>
+                        <p>Price: ${formatPrice(unitPrice)}</p>
+                        <strong>Subtotal: ${formatPrice(itemTotal)}</strong>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        totalInput.value = formatPrice(total);
+
+    } catch (error) {
+        console.error("Cart purchase loading error:", error);
+        container.innerHTML = `<p>${error.message}</p>`;
+    }
+}
+
+async function postCartPurchase(event) {
+    event.preventDefault();
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        showValidation("Please login first.", "Login Required", "error");
+        return;
+    }
+
+    if (!cartPurchaseItems.length) {
+        showValidation("Your cart is empty!", "Empty Cart", "error");
+        return;
+    }
+
+    const customer = {
+        customer_name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone_no: document.getElementById("phone_number").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        mode_of_payment: document.getElementById("paymentMode").value
+    };
+
+    if (Object.values(customer).some(value => !value)) {
+        showValidation("Please fill all customer details.", "Required Fields", "error");
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)) {
+        showValidation("Please enter a valid email.", "Invalid Email", "error");
+        return;
+    }
+
+    if (!/^\d{10}$/.test(customer.phone_no)) {
+        showValidation("Please enter a valid 10-digit phone number.", "Invalid Phone", "error");
+        return;
+    }
+
+const purchaseData = {
+    products: cartPurchaseItems.map(item => ({
+        product_image: item.image || "",
+        product_name: item.product_title || "",
+        Category: item.category || "",
+        Brand: item.brand || "",
+        Quantity: Number(product.Quantity ?? product.quantity),
+        price: getNumericPrice(item.price)
+    })),
+    ...customer
+};
+
+console.log("Purchase Payload:", purchaseData);
+
+    const submitBtn = document.getElementById("submitBtn");
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Processing...";
+
+        // One API request for the complete cart
+        const response = await fetch(`${API}/purchase`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(purchaseData)
+        });
+
+        const result = await readJsonResponse(response);
+
+        // Delete cart items only after purchase succeeds
+        for (const item of cartPurchaseItems) {
+            const deleteResponse = await fetch(`${API}/cart/${item._id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            await readJsonResponse(deleteResponse);
+        }
+
+        cartPurchaseItems = [];
+
+        showValidation(
+            result.message || "All cart products purchased successfully!",
+            "Purchase Successful",
+            "success",
+            () => {
+                window.location.href = "./orders.html";
+            }
+        );
+
+    } catch (error) {
+        console.error("Cart Purchase Error:", error);
+
+        showValidation(
+            error.message || "Unable to complete purchase.",
+            "Purchase Failed",
+            "error"
+        );
+
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Purchase";
+    }
+}
+
+function proceedCartPurchase() {
+    if (!localStorage.getItem("token")) {
+        showValidation("Please login first.", "Login Required", "error");
+        return;
+    }
+
+    window.location.href = "./Purchase.html?type=cart";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (!document.querySelector(".purchase-container")) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const isCartPurchase = params.get("type") === "cart";
+
+    const singleSection = document.getElementById("singleProductSection");
+    const cartSection = document.getElementById("cartPurchaseSection");
+
+    if (singleSection) {
+        singleSection.style.display = isCartPurchase ? "none" : "block";
+    }
+
+    if (cartSection) {
+        cartSection.style.display = isCartPurchase ? "block" : "none";
+    }
+
+    if (isCartPurchase) {
+        loadCartPurchaseDetails();
+    } else {
+        loadPurchaseDetails();
+    }
+});
+

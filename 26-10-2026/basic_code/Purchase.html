@@ -91,7 +91,7 @@
         <main class="purchase-main">
 
             <form class="purchase-container"
-      onsubmit="postpurchase(event)"
+      onsubmit="handlePurchaseSubmit(event)"
       enctype="multipart/form-data">
 
                 <h2 class="purchase-heading">Purchase Details</h2>
@@ -99,47 +99,66 @@
                 <div class="purchase-layout">
 
                     <!-- Left Side: Product Details -->
-                    <section class="purchase-product-section">
+                   <section class="purchase-product-section">
 
-                        <h3 class="purchase-section-title">Product Details</h3>
+    <!-- Single Product Section -->
+    <div id="singleProductSection">
 
-                        <div class="purchase-field">
-                            <label for="image">Product Image</label>
-                            <input type="hidden" id="image">
+        <h3 class="purchase-section-title">Product Details</h3>
 
-<img id="imagePreview"
-     src=""
-     alt="Product Preview"
-     class="purchase-image-preview"
-     style="display:none;">
-                        </div>
+        <div class="purchase-field">
+            <label for="image">Product Image</label>
+            <input type="hidden" id="image">
 
-                        <div class="purchase-field">
-                            <label for="product_title">Product Name</label>
-                            <input type="text" id="product_title" readonly>
-                        </div>
+            <img id="imagePreview"
+                 src=""
+                 alt="Product Preview"
+                 class="purchase-image-preview"
+                 style="display:none;">
+        </div>
 
-                        <div class="purchase-field">
-                            <label for="category">Category</label>
-                            <input type="text" id="category" readonly>
-                        </div>
+        <div class="purchase-field">
+            <label for="product_title">Product Name</label>
+            <input type="text" id="product_title" readonly>
+        </div>
 
-                        <div class="purchase-field">
-                            <label for="brand">Brand</label>
-                            <input type="text" id="brand" readonly>
-                        </div>
+        <div class="purchase-field">
+            <label for="category">Category</label>
+            <input type="text" id="category" readonly>
+        </div>
 
-                        <div class="purchase-field">
-                            <label for="quantity">Quantity</label>
-                            <input type="number" id="quantity" min="1" required>
-                        </div>
+        <div class="purchase-field">
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" readonly>
+        </div>
 
-                        <div class="purchase-field">
-                            <label for="price">Price</label>
-                            <input type="text" id="price" readonly>
-                        </div>
+        <div class="purchase-field">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" min="1" value="1" required>
+        </div>
 
-                    </section>
+        <div class="purchase-field">
+            <label for="price">Price</label>
+            <input type="text" id="price" readonly>
+        </div>
+
+    </div>
+
+    <!-- Multiple Cart Products Section -->
+    <div id="cartPurchaseSection" style="display:none;">
+
+        <h3 class="purchase-section-title">Your Cart Products</h3>
+
+        <div id="cartPurchaseProducts"></div>
+
+        <div class="purchase-field">
+            <label>Total Amount</label>
+            <input type="text" id="cartPurchaseTotal" readonly>
+        </div>
+
+    </div>
+
+</section>
 
                     <!-- Right Side: Customer Details -->
                     <section class="purchase-customer-section">

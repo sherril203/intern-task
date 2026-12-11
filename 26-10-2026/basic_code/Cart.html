@@ -1,172 +1,214 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/ico" href="./logo/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/ico" href="./logo/favicon.ico">
     <link rel="stylesheet" href="index.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <title>Cart</title>
+
+    <title>Cart | ProductWorld</title>
 </head>
 
 <body>
 
-<nav class="navbar">
+    <!-- Navbar -->
+    <nav class="navbar">
 
-    <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
-        <img src="./logo/favicon.ico" alt="">
-        <p style="font-family:cursive;font-weight:bold;">
-            <a href="index.html" class="link" style="color:black">
-                ProductWorld
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px;">
+            <img src="./logo/favicon.ico" alt="ProductWorld Logo">
+
+            <p style="font-family:cursive; font-weight:bold;">
+                <a href="index.html" class="link" style="color:black">
+                    ProductWorld
+                </a>
+            </p>
+        </div>
+
+        <ul>
+            <li class="list">
+                <a href="index.html" class="link">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+            </li>
+
+            <li class="list">
+                <a href="Products.html" class="link">
+                    <i class="fa-solid fa-basket-shopping"></i> Products
+                </a>
+            </li>
+
+            <li class="list">
+                <a href="Contact.html" class="link">
+                    <i class="fa-solid fa-comments"></i> Contact
+                </a>
+            </li>
+        </ul>
+
+        <div style="display:flex; align-items:center; gap:20px;">
+
+            <!-- Cart -->
+            <a href="Cart.html" class="link">
+                <i class="fa-solid fa-cart-shopping"></i>
+                Cart (<span id="cartCount">0</span>)
             </a>
-        </p>
-    </div>
 
-    <ul>
-        <li class="list">
-            <a href="index.html" class="link">
-                <i class="fa-solid fa-house"></i> Home
-            </a>
-        </li>
-
-        <li class="list">
-            <a href="Products.html" class="link">
-                <i class="fa-solid fa-basket-shopping"></i> Products
-            </a>
-        </li>
-
-        <li class="list">
-            <a href="Contact.html" class="link">
-                <i class="fa-solid fa-comments"></i> Contact
-            </a>
-        </li>
-    </ul>
-
-    <div style="display:flex;align-items:center;gap:20px;">
-
-        <!-- Cart -->
-        <a href="Cart.html" class="link">
-            <i class="fa-solid fa-cart-shopping"></i>
-            Cart (<span id="cartCount">0</span>)
-        </a>
-
-        <!-- Login Button -->
-        <button id="authBtn" onclick="handleAuth()">
-            <i class="fa-regular fa-circle-user"></i>
-            <span id="authText">Login</span>
-        </button>
-
-        <!-- Hamburger -->
-        <div class="menu-container" id="menuContainer" style="display:none;">
-
-            <button type="button" id="menuBtn">
-                <i class="fa-solid fa-bars"></i>
+            <!-- Login -->
+            <button id="authBtn" onclick="handleAuth()">
+                <i class="fa-regular fa-circle-user"></i>
+                <span id="authText">Login</span>
             </button>
 
-            <div class="dropdown-menu" id="dropdownMenu">
+            <!-- Hamburger Menu -->
+            <div class="menu-container" id="menuContainer" style="display:none;">
 
-                <a href="MyOrders.html">
-                    <i class="fa-solid fa-box"></i> My Orders
-                </a>
+                <button type="button" id="menuBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
 
-                <a href="Cart.html">
-                    <i class="fa-solid fa-cart-shopping"></i> My Cart
-                </a>
+                <div class="dropdown-menu" id="dropdownMenu">
 
-                <a href="User.html">
-                    <i class="fa-solid fa-user"></i> Profile
-                </a>
+                    <a href="MyOrders.html">
+                        <i class="fa-solid fa-box"></i> My Orders
+                    </a>
 
-                <a href="login.html" onclick="logoutUser(event)">
-                    <i class="fa-solid fa-right-from-bracket"></i> Logout
-                </a>
+                    <a href="Cart.html">
+                        <i class="fa-solid fa-cart-shopping"></i> My Cart
+                    </a>
 
-            </div>
-        </div>
+                    <a href="User.html">
+                        <i class="fa-solid fa-user"></i> Profile
+                    </a>
 
-    </div>
-</nav>
-
-    <div class="main">
-        <div>
-            <p style="font-weight: bold;font-size:30px ">Cart</p>
-            <p style="font-size:20px ">save and purchase</p>
-        </div>
-    </div>
-
-<div class="cart-layout">
-
-    <!-- LEFT SIDE: PRODUCTS -->
-    <div class="product-container">
-
-        <div id="productList"></div>
-
-        <template id="cartTemplate">
-            <div class="cart-item">
-
-                <img src="" alt="Product">
-
-                <div class="cart-details">
-
-                    <p class="category"></p>
-
-                    <h3 class="title"></h3>
-
-                    <p class="price"></p>
-
-                    <div class="cart-btn">
-
-                        <button class="cart" type="button">
-                            <i class="fa-solid fa-trash"></i>
-                            Remove Cart
-                        </button>
-
-                        <button class="buy" type="button">
-                            <i class="fa-solid fa-basket-shopping"></i>
-                            Buy Now
-                        </button>
-
-                    </div>
+                    <a href="login.html" onclick="logoutUser(event)">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
 
                 </div>
             </div>
-        </template>
 
+        </div>
+    </nav>
+
+
+<div class="pw-cart-page">
+
+    <div class="pw-cart-heading">
+        <h2>Cart</h2>
+        <p>Save and purchase</p>
     </div>
 
-    <!-- RIGHT SIDE: CHECKOUT -->
-    <div class="cart-summary">
+<div class="pw-cart-layout">
 
-        <h3>Checkout</h3>
+    <!-- Cart Products -->
+    <div id="productList" class="pw-cart-products"></div>
 
-        <p>No. of Items: <span id="totalItems">0</span></p>
+    <!-- Cart Template -->
+    <template id="cartTemplate">
+        <div class="pw-cart-item">
 
-        <p>Total: <span id="totalPrice">₹0</span></p>
+            <img class="pw-cart-item-image" src="" alt="Product">
 
-        <button class="buy" id="checkoutBtn" type="button">
-            Proceed to Checkout
-        </button>
-<div class="recently-removed">
-    <h3>Recently Cart</h3>
+            <div class="pw-cart-item-details">
 
-    <div id="removedProducts">
-        <p class="empty-removed">
-            No recently cart products
-        </p>
-    </div>
+                <p class="pw-cart-item-category"></p>
+
+                <h3 class="pw-cart-item-title"></h3>
+
+                <p class="pw-cart-item-price"></p>
+
+                <div class="pw-cart-item-actions">
+
+                    <div class="pw-cart-quantity">
+                        <button type="button"
+                            class="pw-cart-quantity-minus">−</button>
+
+                        <span class="pw-cart-quantity-value">1</span>
+
+                        <button type="button"
+                            class="pw-cart-quantity-plus">+</button>
+                    </div>
+                    <button type="button" class="pw-cart-remove">
+                     <i class="fa-solid fa-trash"></i>   Remove Cart
+                    </button>
+
+                    <!-- <button type="button" class="pw-cart-buy">
+                     <i class="fa-solid fa-basket-shopping"></i>   Buy Now
+                    </button> -->
+
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+    <!-- Cart Sidebar -->
+    <aside class="pw-cart-sidebar">
+
+        <div class="pw-cart-checkout">
+
+            <h3>Checkout</h3>
+
+            <p>
+                <span>No. of Items:</span>
+                <span id="totalItems">0</span>
+            </p>
+
+            <p>
+                <span>Total:</span>
+                <span id="totalPrice">₹0</span>
+            </p>
+
+            <button class="pw-cart-checkout-btn"
+                id="checkoutBtn"
+                type="button"
+                onclick="proceedCartPurchase()">
+
+                Proceed to Checkout
+
+            </button>
+
+        </div>
+
+        <!-- Recently Removed Products -->
+        <div class="pw-cart-recent">
+
+            <h3>Recently Cart</h3>
+
+            <div id="removedProducts">
+                <p class="empty-removed">
+                    No recently removed products
+                </p>
+            </div>
+
+        </div>
+
+    </aside>
+
 </div>
-    </div>
 
 </div>
+
+    <!-- Footer -->
     <div class="footer">
-        <p style="font-weight: bold;">ProductWorld</p>
-        <p>Purchase and enjoy</p>
-        <p> 2026 All rights reserved</p>
-    </div>
-  <script src="./config.js"></script>
-<script src="./script.js"></script>
-<script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
-</body>
 
+        <p style="font-weight:bold;">ProductWorld</p>
+        <p>Purchase and enjoy</p>
+        <p>2026 All rights reserved</p>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="./config.js"></script>
+    <script src="./auth.js"></script>
+    <script src="./script.js"></script>
+
+    <script
+        src="https://kit.fontawesome.com/8872bf04b0.js"
+        crossorigin="anonymous">
+    </script>
+
+</body>
 </html>

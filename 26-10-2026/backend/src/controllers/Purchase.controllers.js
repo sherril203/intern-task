@@ -1,16 +1,9 @@
 const { PurchaseModel } = require('../models/Purchase.model');
 
+
 const postPurchaseData = async (req, res) => {
     try {
-        console.log("Request Body:", req.body);
-
         const {
-            product_image,
-            product_name,
-            Category,
-            Brand,
-            Quantity,
-            price,
             customer_name,
             email,
             phone_no,
@@ -18,64 +11,81 @@ const postPurchaseData = async (req, res) => {
             mode_of_payment
         } = req.body;
 
+        // Single purchase OR multiple purchase
+        const products = Array.isArray(req.body.products)
+            ? req.body.products
+            : [req.body];
+
+        if (!products.length) {
+            return res.status(400).json({
+                message: "No products found."
+            });
+        }
+
+        // Debug received data
+        console.log(
+            "Received Purchase Body:",
+            JSON.stringify(req.body, null, 2)
+        );
+
+        console.log(
+            "Received Products:",
+            JSON.stringify(products, null, 2)
+        );
+
         // Validate quantity
-        const quantity = Number(Quantity);
+        for (const product of products) {
+            const quantity = Number(
+                product.Quantity ?? product.quantity
+            );
 
-        if (
-            Quantity === undefined ||
-            Quantity === "" ||
-            !Number.isInteger(quantity) ||
-            quantity <= 0
-        ) {
-            return res.status(400).json({
-                message: "Please enter a valid quantity"
-            });
+            console.log("Product Name:", product.product_name);
+            console.log("Received Quantity:", quantity);
+
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                return res.status(400).json({
+                    message: "Please enter a valid quantity",
+                    product: product.product_name,
+                    receivedQuantity: product.Quantity ?? product.quantity
+                });
+            }
+
+            product.Quantity = quantity;
         }
 
-        // Validate required fields
-        if (
-            !product_name ||
-            !customer_name ||
-            !email ||
-            !phone_no ||
-            !address ||
-            !mode_of_payment
-        ) {
-            return res.status(400).json({
-                message: "Please fill all required fields"
-            });
-        }
+        // One order ID for all products
+        const orderId = new mongoose.Types.ObjectId().toString();
 
-        // Get logged-in user ID from token
-        const userId = req.user.id;
-
-        const data = {
-            product_image,
-            product_name,
-            Category,
-            Brand,
-            Quantity: quantity,
-            price: Number(price),
-            userId,
+        const purchaseItems = products.map(product => ({
+            userId: req.user.id,
+            orderId,
+            product_image: product.product_image || "",
+            product_name: product.product_name || "",
+            Category: product.Category || "",
+            Brand: product.Brand || "",
+            Quantity: Number(product.Quantity),
+            price: Number(product.price),
             customer_name,
             email,
             phone_no,
             address,
-            mode_of_payment
-        };
+            mode_of_payment,
+            status: "Purchased"
+        }));
 
-        const saved = await PurchaseModel.create(data);
+        const savedOrders = await PurchaseModel.insertMany(purchaseItems);
 
         return res.status(201).json({
-            message: "Purchase completed successfully",
-            data: saved
+            message: "Purchase successful!",
+            orderId,
+            data: savedOrders
         });
 
-    } catch (err) {
-        console.error("Error in purchase:", err);
+    } catch (error) {
+        console.error("Purchase Error:", error);
 
         return res.status(500).json({
-            message: err.message
+            message: error.message || "Purchase failed."
         });
     }
 };
@@ -159,37 +169,48 @@ const deletePurchaseData = async (req, res) => {
         });
     }
 };
+
 const cancelPurchase = async (req, res) => {
     try {
-        const order = await PurchaseModel.findOneAndUpdate(
-            {
-                _id: req.params.id,
-                userId: req.user.id,
-                status: "Purchased"
-            },
-            {
-                $set: { status: "Cancelled" }
-            },
-            { new: true }
-        );
+        const order = await PurchaseModel.findOne({
+            _id: req.params.id,
+            userId: req.user.id
+        });
 
         if (!order) {
             return res.status(404).json({
-                message: "Order not found or already cancelled"
+                message: "Order not found"
             });
         }
 
-        res.status(200).json({
-            message: "Order cancelled successfully",
-            data: order
+        const filter = {
+            userId: req.user.id,
+            status: "Purchased"
+        };
+
+        if (order.orderId) {
+            filter.orderId = order.orderId;
+        } else {
+            // Support old orders without orderId
+            filter._id = order._id;
+        }
+
+        await PurchaseModel.updateMany(
+            filter,
+            { $set: { status: "Cancelled" } }
+        );
+
+        return res.status(200).json({
+            message: "Order cancelled successfully"
         });
 
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: error.message
         });
     }
 };
+
 // Get all customer orders for Admin
 const getAllPurchaseData = async (req, res) => {
     try {
