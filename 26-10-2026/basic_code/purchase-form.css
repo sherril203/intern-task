@@ -1,11 +1,10 @@
-
 /* ==================================
    PURCHASE FORM DASHBOARD
 ================================== */
 
 .purchase-dashboard {
     min-height: 100vh;
-    background: #f4f7fb;
+    background: var(--bg-page, #F1F5F9);
     padding: 35px 20px;
     box-sizing: border-box;
 }
@@ -18,16 +17,17 @@
 /* Main Form */
 
 .purchase-container {
-    background: #ffffff;
+    background: var(--bg-surface, #FFFFFF);
     padding: 30px;
-    border-radius: 14px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+    border: 1px solid var(--border-color, #E2E8F0);
+    border-radius: var(--radius-lg, 14px);
+    box-shadow: var(--shadow-sm, 0 5px 25px rgba(15, 23, 42, 0.07));
 }
 
 .purchase-heading {
     text-align: center;
     font-size: 25px;
-    color: #1e293b;
+    color: var(--text-primary, #0F172A);
     margin: 0 0 30px;
 }
 
@@ -44,17 +44,17 @@
 .purchase-product-section,
 .purchase-customer-section {
     padding: 24px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    background: var(--bg-muted, #F8FAFC);
+    border: 1px solid var(--border-color, #E2E8F0);
+    border-radius: var(--radius-md, 12px);
 }
 
 .purchase-section-title {
     font-size: 18px;
-    color: #2563eb;
+    color: var(--primary, #2563EB);
     margin: 0 0 22px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #dbe3ef;
+    border-bottom: 1px solid var(--border-color, #E2E8F0);
 }
 
 /* Input Fields */
@@ -68,7 +68,7 @@
 .purchase-field label {
     font-size: 14px;
     font-weight: 600;
-    color: #334155;
+    color: var(--text-body, #1E293B);
     margin-bottom: 8px;
 }
 
@@ -77,10 +77,10 @@
 .purchase-field select {
     width: 100%;
     padding: 11px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--border-strong, #CBD5E1);
     border-radius: 7px;
-    background: #ffffff;
-    color: #1e293b;
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-body, #1E293B);
     font-size: 14px;
     box-sizing: border-box;
     outline: none;
@@ -90,8 +90,8 @@
 .purchase-field input:focus,
 .purchase-field textarea:focus,
 .purchase-field select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: var(--primary, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .purchase-field textarea {
@@ -105,7 +105,7 @@
     object-fit: cover;
     margin-top: 10px;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color, #E2E8F0);
 }
 
 /* Submit Button */
@@ -119,19 +119,20 @@
 .purchase-submit-btn {
     min-width: 180px;
     padding: 13px 25px;
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--primary, #2563EB);
+    color: var(--text-inverse, #FFFFFF);
     border: none;
     border-radius: 8px;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
-.purchase-submit-btn:hover {
-    background: #1d4ed8;
+.purchase-submit-btn:hover:not(:disabled) {
+    background: var(--primary-hover, #1D4ED8);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
 /* ==================================
@@ -157,25 +158,25 @@
     width: 100%;
     max-width: 400px;
     padding: 30px;
-    background: #ffffff;
-    border-radius: 14px;
+    background: var(--bg-surface, #FFFFFF);
+    border-radius: var(--radius-lg, 14px);
     text-align: center;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-lg, 0 10px 35px rgba(15, 23, 42, 0.15));
 }
 
 .purchase-popup-icon {
     font-size: 38px;
     margin-bottom: 15px;
-    color: #f59e0b;
+    color: var(--warning, #D97706);
 }
 
 .purchase-popup-box h3 {
-    color: #1e293b;
+    color: var(--text-primary, #0F172A);
     margin-bottom: 10px;
 }
 
 .purchase-popup-box p {
-    color: #64748b;
+    color: var(--text-muted, #64748B);
     font-size: 14px;
     line-height: 1.6;
 }
@@ -196,14 +197,19 @@
 }
 
 #validationCancel {
-    background: #e2e8f0;
-    color: #334155;
+    background: var(--border-color, #E2E8F0);
+    color: var(--text-body, #1E293B);
 }
 
 #validationConfirm,
 #validationClose {
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--primary, #2563EB);
+    color: var(--text-inverse, #FFFFFF);
+}
+
+#validationConfirm:hover:not(:disabled),
+#validationClose:hover:not(:disabled) {
+    background: var(--primary-hover, #1D4ED8);
 }
 
 /* ==================================
@@ -211,7 +217,6 @@
 ================================== */
 
 @media (max-width: 768px) {
-
     .purchase-dashboard {
         padding: 20px 12px;
     }
@@ -228,11 +233,9 @@
     .purchase-customer-section {
         padding: 18px;
     }
-
 }
 
 @media (max-width: 480px) {
-
     .purchase-heading {
         font-size: 21px;
     }
@@ -244,5 +247,4 @@
     .purchase-popup-actions {
         flex-wrap: wrap;
     }
-
 }
