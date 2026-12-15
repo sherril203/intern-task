@@ -1,11 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="admin.css">
-    <title>Feedback</title>
+
+    <title>Admin Feedback</title>
 </head>
 
 <body>
@@ -17,97 +20,152 @@
 
             <h2>Admin</h2>
 
-            <!-- Sidebar Navigation -->
             <div class="sidebar-upper">
 
                 <p>
-                    <a href="./Admin.html" class="link"  style="color: white;"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    <a href="./Admin.html" class="link">
+                        <i class="fa-solid fa-gauge"></i> Dashboard
+                    </a>
                 </p>
 
                 <p>
-                    <a href="./AdminProducts.html" class="link"  style="color: white;">
-                         <i class="fa-solid fa-basket-shopping"></i>  Products</a>
+                    <a href="./AdminProducts.html" class="link">
+                        <i class="fa-solid fa-basket-shopping"></i> Products
+                    </a>
                 </p>
-<p>
-                    <a href="./Feedback.html" class="link"  style="color: white;"> <i class="fa-solid fa-comments"></i> Feedback</a>
-                </p>
-                 <p>
-                    <a href="./Order.html" class="link"  style="color: white; "><i class="fa-solid fa-box"></i>Order</a>
-                </p>
+
                 <p>
-                    <a href="./profile.html" class="link"  style="color: white; "><i class="fa-regular fa-circle-user"></i> Profile</a>
+                    <a href="./Feedback.html" class="link">
+                        <i class="fa-solid fa-comments"></i> Feedback
+                    </a>
+                </p>
+
+                <p>
+                    <a href="./Order.html" class="link">
+                        <i class="fa-solid fa-box"></i> Order
+                    </a>
+                </p>
+
+                <p>
+                    <a href="./profile.html" class="link">
+                        <i class="fa-regular fa-circle-user"></i> Profile
+                    </a>
                 </p>
 
             </div>
 
-            <!-- Sidebar Bottom -->
             <div class="sidebar-bottom">
 
                 <p>
-                    <a href="./index.html" class="link"  style="color: white;"><i class="fa-solid fa-shop"></i> View Shop</a>
+                    <a href="./index.html" class="link">
+                        <i class="fa-solid fa-shop"></i> View Shop
+                    </a>
                 </p>
 
-                   <p onclick="logout()"><a  class="link"  style="color: white;"> <i class="fa-solid fa-right-from-bracket"></i> Log out</a></p>
+                <p onclick="logout()">
+                    <a href="#" class="link">
+                        <i class="fa-solid fa-right-from-bracket"></i> Log out
+                    </a>
+                </p>
 
             </div>
 
         </aside>
-     <section class="feedback-container">
- <h2>Feedback</h2>
-    <div class="feedback-header">
-        <h3>Customer Feedback</h3>
-        <span id="feedbackCount">0 Feedbacks</span>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <h2>Feedback</h2>
+
+            <section class="feedback-container">
+
+                <div class="feedback-header">
+                    <h3>Customer Feedback</h3>
+                    <span id="feedbackCount">0 Feedbacks</span>
+                </div>
+
+                <div class="feedback-table">
+
+                    <div class="feedback-heading">
+                        <span>Name</span>
+                        <span>Email</span>
+                        <span>Message</span>
+                        <span>Action</span>
+                    </div>
+
+                    <div id="feedbackList">
+                        <!-- Feedback displayed using JavaScript -->
+                    </div>
+
+                    <template id="feedbackTemplate">
+
+                        <div class="feedback-row">
+
+                            <p class="feedback-name"></p>
+
+                            <p class="feedback-email"></p>
+
+                            <p class="feedback-message"></p>
+
+                            <div class="feedback-actions">
+                                <button type="button" class="feedback-delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Delete
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </template>
+
+                </div>
+
+            </section>
+
+        </main>
+
     </div>
 
-    <div class="feedback-table">
+    <!-- Validation Popup -->
+    <div class="validation-overlay" id="validationPopup">
 
-        <div class="feedback-heading">
-            <span>Name</span>
-            <span>Email</span>
-            <span>Message</span>
-            <span>Action</span>
-        </div>
+        <div class="validation-modal">
 
-        <div id="feedbackList">
+            <div id="validationIcon"></div>
 
-            <!-- Feedback displayed using JavaScript -->
+            <h3 id="validationTitle"></h3>
 
-        </div>
+            <p id="validationMessage"></p>
 
-        <template id="feedbackTemplate">
+            <div class="validation-actions">
 
-            <div class="feedback-row">
+                <button id="validationCancel" type="button">
+                    Cancel
+                </button>
 
-                <p class="feedback-name"></p>
+                <button id="validationConfirm" type="button">
+                    Delete
+                </button>
 
-                <p class="feedback-email"></p>
-
-                <p class="feedback-message"></p>
-
-                <div class="feedback-actions">
-                    <button type="button" class="feedback-delete">
-                    <i class="fa-solid fa-trash"></i> Delete
-                    </button>
-                </div>
+                <button id="validationClose" type="button">
+                    OK
+                </button>
 
             </div>
 
-        </template>
+        </div>
 
     </div>
 
-</section>
-
-    </div>
-<script src="script.js"></script>
-<script src="admin.js"></script>
     <!-- JavaScript -->
-<script src="./config.js"></script>
-<script src="./auth.js"></script>
-<script src="./script.js"></script>
-<script src="./admin.js"></script>
-<script src="feedback.js"></script>
-<script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
-</body>
+    <script src="./config.js"></script>
+    <script src="./auth.js"></script>
+    <script src="./script.js"></script>
+    <script src="./admin.js"></script>
+    <script src="./feedback.js"></script>
 
+    <script src="https://kit.fontawesome.com/8872bf04b0.js"
+        crossorigin="anonymous"></script>
+
+</body>
 </html>

@@ -1,4 +1,4 @@
-
+var validationCallback = null;
 const productParams = new URLSearchParams(window.location.search);
 const editId = productParams.get("id");
 
@@ -61,10 +61,11 @@ function getStockStatus(quantity) {
 }
 
 function getCartQuantity(item) {
-    const quantity = Number(item.quantity ?? item.Quantity);
+    const quantity = Number(item.quantity ?? item.Quantity ?? 1);
+
     return Number.isInteger(quantity) && quantity >= 1
         ? quantity
-        : 0;
+        : 1;
 }
 async function updateCartQuantity(id, quantity) {
     const token = localStorage.getItem("token");
@@ -131,6 +132,206 @@ async function getCartProducts() {
 
     return Array.isArray(products) ? products : [];
 }
+// ============================================================
+// WISHLIST API FUNCTIONS
+// ============================================================
+
+async function getWishlistProducts() {
+    const token = localStorage.getItem("token");
+
+    if (!token) return [];
+
+    const response = await fetch(`${API}/wishlist`, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    const result = await readJsonResponse(response);
+
+    return Array.isArray(result)
+        ? result
+        : result.data || [];
+}
+async function addToWishlist(productId) {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        showValidation(
+            "Please login to add products to wishlist.",
+            "Login Required",
+            "error"
+        );
+        return false;
+    }
+
+    try {
+        const response = await fetch(`${API}/wishlist`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ productId })
+        });
+
+        const result = await readJsonResponse(response);
+
+        showValidation(
+            result.message || "Product added to wishlist!",
+            "Wishlist",
+            "success"
+        );
+
+        return true;
+
+    } catch (error) {
+        showValidation(
+            error.message,
+            "Wishlist Failed",
+            "error"
+        );
+
+        return false;
+    }
+}
+// ============================================================
+// PRODUCT DETAILS WISHLIST
+// ============================================================
+
+async function initializeDetailWishlist(product) {
+    const wishlistButton = document.getElementById("detailWishlist");
+
+    if (!wishlistButton) return;
+
+    const token = localStorage.getItem("token");
+
+    wishlistButton.disabled = false;
+
+    // Default state
+    wishlistButton.classList.remove("active");
+    wishlistButton.innerHTML =
+        '<i class="fa-regular fa-heart"></i> Wishlist';
+
+    if (!token) return;
+
+    try {
+        const wishlist = await getWishlistProducts();
+
+        const existingItem = wishlist.find(item => {
+            const savedProductId =
+                item.productId?._id || item.productId;
+
+            return String(savedProductId) === String(product._id);
+        });
+
+        if (existingItem) {
+            wishlistButton.classList.add("active");
+
+            wishlistButton.innerHTML =
+                '<i class="fa-solid fa-heart"></i> Wishlisted';
+
+            wishlistButton.dataset.wishlistId = existingItem._id;
+        } else {
+            delete wishlistButton.dataset.wishlistId;
+        }
+
+    } catch (error) {
+        console.error("Wishlist loading error:", error);
+    }
+
+    wishlistButton.onclick = async () => {
+
+        if (!localStorage.getItem("token")) {
+            showValidation(
+                "Please login to use wishlist.",
+                "Login Required",
+                "error"
+            );
+            return;
+        }
+
+        wishlistButton.disabled = true;
+
+        try {
+            const wishlistId = wishlistButton.dataset.wishlistId;
+
+            if (wishlistId) {
+
+                await removeFromWishlist(wishlistId);
+
+                wishlistButton.classList.remove("active");
+
+                wishlistButton.innerHTML =
+                    '<i class="fa-regular fa-heart"></i> Wishlist';
+
+                delete wishlistButton.dataset.wishlistId;
+
+                showValidation(
+                    "Product removed from wishlist.",
+                    "Wishlist Updated",
+                    "success"
+                );
+
+            } else {
+
+                const added = await addToWishlist(product._id);
+
+                if (added) {
+                    wishlistButton.classList.add("active");
+
+                    wishlistButton.innerHTML =
+                        '<i class="fa-solid fa-heart"></i> Wishlisted';
+
+                    // Reload to get the saved wishlist record ID
+                    await initializeDetailWishlistState(product, wishlistButton);
+                }
+            }
+
+        } catch (error) {
+            showValidation(
+                error.message,
+                "Wishlist Error",
+                "error"
+            );
+        } finally {
+            wishlistButton.disabled = false;
+        }
+    };
+}
+
+
+async function initializeDetailWishlistState(product, button) {
+    const wishlist = await getWishlistProducts();
+
+    const existingItem = wishlist.find(item => {
+        const savedProductId =
+            item.productId?._id || item.productId;
+
+        return String(savedProductId) === String(product._id);
+    });
+
+    if (existingItem) {
+        button.dataset.wishlistId = existingItem._id;
+    }
+}
+
+async function removeFromWishlist(wishlistId) {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        `${API}/wishlist/${wishlistId}`,
+        {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    return await readJsonResponse(response);
+}
 
 // ============================================================
 // INITIALIZATION - ONE DOMContentLoaded LISTENER
@@ -184,6 +385,9 @@ function initializeApp() {
     if (document.getElementById("profileName")) {
         loadUserProfile();
     }
+    if (pageName === "productform.html" && editId) {
+    loadProduct();
+}
 // My Orders page
 if (pageName === "orders.html") {
     getOrders();
@@ -581,9 +785,11 @@ const plusButton = fragment.querySelector(".pw-cart-quantity-plus");
                 title.textContent = item.product_title || "Product";
             }
 
-            if (price) {
-                price.textContent = formatPrice(item.price);
-            }
+           if (price) {
+    price.textContent = formatPrice(
+        getNumericPrice(item.price) * quantity
+    );
+}
 
             if (quantityText) {
                 quantityText.textContent = quantity;
@@ -842,19 +1048,23 @@ async function updateSideCart() {
             if (name) name.textContent = item.product_title || "Product";
             if (price) price.textContent = formatPrice(itemTotal);
             if (quantityText) quantityText.textContent = quantity;
+if (minusButton) {
+    minusButton.disabled = quantity <= 1;
 
-            if (minusButton) {
-                minusButton.disabled = quantity <= 1;
-                minusButton.addEventListener("click", () => {
-                    if (quantity > 1) updateCartQuantity(item._id, quantity - 1);
-                });
-            }
+    minusButton.addEventListener("click", async () => {
+        if (quantity > 1) {
+            await updateCartQuantity(item._id, quantity - 1);
+            await refreshCartViews();
+        }
+    });
+}
 
-            if (plusButton) {
-                plusButton.addEventListener("click", () => {
-                    updateCartQuantity(item._id, quantity + 1);
-                });
-            }
+if (plusButton) {
+    plusButton.addEventListener("click", async () => {
+        await updateCartQuantity(item._id, quantity + 1);
+        await refreshCartViews();
+    });
+}
 
             if (deleteButton) {
                 deleteButton.addEventListener("click", () => removeCartProduct(item));
@@ -952,6 +1162,7 @@ async function loadProductDetails() {
 
         const cartButton = document.getElementById("detailCart");
         const buyButton = document.getElementById("detailBuy");
+        const wishlistButton = document.getElementById("detailWishlist");
 
         // Display product details
         if (image) {
@@ -1042,6 +1253,10 @@ if (buyButton) {
     };
 }
 
+// Wishlist
+if (wishlistButton) {
+    initializeDetailWishlist(product);
+}
     } catch (error) {
         console.error("Product details error:", error);
     }
@@ -1051,70 +1266,39 @@ if (buyButton) {
 // ============================================================
 // AUTHENTICATION - SIGNUP, LOGIN, LOGOUT
 // ============================================================
-
-async function signup(event) {
-    event.preventDefault();
-
-    try {
-        const name = document.getElementById("name")?.value.trim();
-        const email = document.getElementById("email")?.value.trim();
-        const password = document.getElementById("password")?.value;
-        const role = (document.getElementById("role")?.value || "user").trim().toLowerCase();
-
-        if (!name || !email || !password) {
-            showValidation("Please fill all fields.");
-            return;
-        }
-
-        const endpoint = role === "admin" ? "/adminRegister" : "/userRegister";
-
-        const response = await fetch(`${API}${endpoint}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            // Include both keys to support controllers expecting either name or username.
-            body: JSON.stringify({ name, username: name, email, password })
-        });
-
-      const result = await readJsonResponse(response);
-
-showValidation(
-    result.message || "Registration successful!",
-    "Signup Successful",
-    "success",
-    () => window.location.href = "./login.html"
-);
-
-document.getElementById("signupForm")?.reset(); 
-    } catch (error) {
-        console.error("Signup error:", error);
-        showValidation(error.message || "Unable to connect to server.");
-    }
-}
-
 async function login(event) {
     event.preventDefault();
 
-    const email = document.getElementById("email")?.value.trim();
-    const password = document.getElementById("password")?.value;
-    const selectedRole = (document.getElementById("role")?.value || "user").trim().toLowerCase();
+    const email = document.getElementById("loginEmail")?.value.trim();
+    const password = document.getElementById("loginPassword")?.value;
+    const selectedRole = document.getElementById("loginRole")?.value || "user";
 
     if (!email || !password) {
-       showValidation("Please enter email and password.");
+        showValidation(
+            "Please enter email and password.",
+            "Required Fields",
+            "error"
+        );
         return;
     }
 
     try {
-        const endpoint = selectedRole === "admin" ? "/adminLogin" : "/userLogin";
+        const endpoint = selectedRole === "admin"
+            ? "/adminLogin"
+            : "/userLogin";
+
         const response = await fetch(`${API}${endpoint}`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({ email, password })
         });
 
         const result = await readJsonResponse(response);
-        console.log("Login response:", result);
 
         const data = result.data || result;
+
         const account = selectedRole === "admin"
             ? (data.admin || data.Admin || data.user || data.User)
             : (data.User || data.user || data.userData || data.account);
@@ -1122,33 +1306,44 @@ async function login(event) {
         const token = data.token || result.token;
 
         if (!token || !account) {
-            throw new Error("Login response is missing the account or token. Check the backend response format.");
+            throw new Error("Login response is missing account or token.");
         }
 
-        const actualRole = String(account.role || selectedRole).trim().toLowerCase();
+        const actualRole = String(
+            account.role || selectedRole
+        ).trim().toLowerCase();
 
         if (actualRole !== selectedRole) {
-            throw new Error(`Role mismatch. Selected: ${selectedRole}, account role: ${actualRole}.`);
+            throw new Error("Selected role does not match account role.");
         }
 
         localStorage.setItem("token", token);
         localStorage.setItem("role", actualRole);
-        localStorage.setItem("username", account.username || account.name || account.adminname || "");
+        localStorage.setItem(
+            "username",
+            account.username || account.name || account.adminname || ""
+        );
         localStorage.setItem("email", account.email || email);
 
         showValidation(
-    "Login successful!",
-    "Welcome",
-    "success",
-    () => {
-        window.location.href = actualRole === "admin"
-            ? "./Admin.html"
-            : "./index.html";
-    }
-);
+            "Login successful!",
+            "Welcome",
+            "success",
+            () => {
+                window.location.href = actualRole === "admin"
+                    ? "./Admin.html"
+                    : "./index.html";
+            }
+        );
+
     } catch (error) {
         console.error("Login error:", error);
-        showValidation(error.message || "Login failed.");
+
+        showValidation(
+            error.message || "Login failed.",
+            "Login Failed",
+            "error"
+        );
     }
 }
 
@@ -1580,8 +1775,6 @@ function updateDetailAmount() {
 // COMMON CENTER POPUP
 // ============================================================
 
-let validationCallback = null;
-
 function showValidation(
     message,
     title = "Notification",
@@ -1941,7 +2134,9 @@ async function getOrders() {
             throw new Error(result.message || "Failed to load orders");
         }
 
-        const orders = result.data;
+      const orders = Array.isArray(result)
+    ? result
+    : result.data || result.orders || [];
 
         if (!Array.isArray(orders) || orders.length === 0) {
             ordersList.innerHTML = "<h3>No orders found!</h3>";
@@ -2048,7 +2243,7 @@ async function cancelOrder(orderId, button) {
             }
         });
 
-        const result = await response.json();
+        const result = await readJsonResponse(response);
 
         if (!response.ok) {
             throw new Error(result.message);
@@ -2179,7 +2374,7 @@ const purchaseData = {
         product_name: item.product_title || "",
         Category: item.category || "",
         Brand: item.brand || "",
-        Quantity: Number(item.quantity),
+        Quantity: getCartQuantity(item),
         price: getNumericPrice(item.price)
     })),
     ...customer
@@ -2243,14 +2438,6 @@ console.log("Purchase Payload:", purchaseData);
     }
 }
 
-function proceedCartPurchase() {
-    if (!localStorage.getItem("token")) {
-        showValidation("Please login first.", "Login Required", "error");
-        return;
-    }
-
-    window.location.href = "./Purchase.html?type=cart";
-}
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!document.querySelector(".purchase-container")) return;
@@ -2276,3 +2463,84 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+
+async function signup(event) {
+    event.preventDefault();
+
+    try {
+        const name = document.getElementById("signupName")?.value.trim();
+        const email = document.getElementById("signupEmail")?.value.trim();
+        const password = document.getElementById("signupPassword")?.value;
+        const role = (
+            document.getElementById("signupRole")?.value || "user"
+        ).trim().toLowerCase();
+
+        if (!name || !email || !password) {
+            showValidation(
+                "Please fill all fields.",
+                "Required Fields",
+                "error"
+            );
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            showValidation("Please enter a valid email.", "Invalid Email", "error");
+            return;
+        }
+
+        const endpoint = role === "admin"
+            ? "/adminRegister"
+            : "/userRegister";
+
+        const response = await fetch(`${API}${endpoint}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name,
+                username: name,
+                email,
+                password
+            })
+        });
+
+        const result = await readJsonResponse(response);
+
+        showValidation(
+            result.message || "Registration successful!",
+            "Signup Successful",
+            "success",
+            () => {
+                document.getElementById("signupForm")?.reset();
+
+                document.getElementById("authBox")
+                    ?.classList.remove("show-signup");
+            }
+        );
+
+    } catch (error) {
+        console.error("Signup error:", error);
+
+        showValidation(
+            error.message || "Unable to connect to server.",
+            "Signup Failed",
+            "error"
+        );
+    }
+}
+
+function showSignup(event) {
+    event.preventDefault();
+
+    document.getElementById("authBox")
+        ?.classList.add("show-signup");
+}
+
+function showLogin(event) {
+    event.preventDefault();
+
+    document.getElementById("authBox")
+        ?.classList.remove("show-signup");
+}

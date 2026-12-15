@@ -1,44 +1,118 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index.css">
-    <title>Login</title>
+    <title>Login & Sign Up</title>
 </head>
 <body>
-    <div class="formdata">
-        <p style="display: flex; justify-content: center; font-weight: bold;">
-            Login
-        </p>
 
-        <form onsubmit="login(event)">
-            <div>
-                <label for="email">Email</label><br>
-                <input type="email" id="email" required>
+<div class="auth-container">
+
+    <div class="auth-box" id="authBox">
+
+        <!-- Login Form -->
+        <div class="auth-form login-form">
+            <h2>Welcome Back!</h2>
+            <p>Login to continue</p>
+
+            <form onsubmit="login(event)">
+                <div>
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+
+                <div>
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+
+                <div>
+                    <label>Login As</label>
+                    <select id="loginRole" class="role" required>
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="form-submit">Login</button>
+            </form>
+
+            <p class="toggle-text">
+                Don't have an account?
+                <a href="#" onclick="showSignup(event)">Sign Up</a>
+            </p>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div class="auth-form signup-form">
+            <h2>Create Account</h2>
+            <p>Register to get started</p>
+
+            <form id="signupForm" onsubmit="signup(event)">
+                <div>
+                    <label>Name</label>
+                    <input type="text" id="signupName" required>
+                </div>
+
+                <div>
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+
+                <div>
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+
+                <div>
+                    <label>Role</label>
+                    <select id="signupRole" class="role" required>
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="form-submit">Sign Up</button>
+            </form>
+
+            <p class="toggle-text">
+                Already have an account?
+                <a href="#" onclick="showLogin(event)">Login</a>
+            </p>
+        </div>
+
+        <!-- Blue Sliding Overlay -->
+        <div class="auth-overlay">
+
+            <!-- Shown when Signup is active -->
+            <div class="overlay-content">
+                <h2>Welcome Back!</h2>
+                <p>Already have an account? Login to continue.</p>
+
+                <button type="button" onclick="showLogin(event)">
+                    Login
+                </button>
             </div>
 
-            <div>
-                <label for="password">Password</label><br>
-                <input type="password" id="password" required>
-            </div>
-<div >
-    <label for="role">Login As</label> <br>
-    <select id="role" required class="role">
-        <option value="user">User</option>
-        <option value="admin">Admin</option>
-    </select>
-</div><br>
-            <div>
-                <button type="submit" class="form-submit"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+            <!-- Shown when Login is active -->
+            <div class="overlay-content">
+                <h2>Hello, Friend!</h2>
+                <p>Don't have an account? Create your account and start shopping.</p>
+
+                <button type="button" onclick="showSignup(event)">
+                    Sign Up
+                </button>
             </div>
 
-            <div>
-                <p>Don't have an account? <a href="./signup.html">Sign up</a></p>
-            </div>
-        </form>
+        </div>
+
     </div>
-<!-- Common Validation Popup -->
+</div>
+
+<!-- Validation Popup -->
 <div class="validation-overlay" id="validationPopup">
     <div class="validation-modal">
 
@@ -47,19 +121,21 @@
         </div>
 
         <h3 id="validationTitle">Notification</h3>
-
         <p id="validationMessage">Please check your details.</p>
 
         <div class="validation-actions">
-            <button type="button" id="validationCancel">Cancel</button>
+            <!-- <button type="button" id="validationCancel">Cancel</button> -->
             <button type="button" id="validationConfirm">Confirm</button>
             <button type="button" id="validationClose">Okay</button>
         </div>
 
     </div>
 </div>
-    <script src="./config.js"></script>
-    <script src="./script.js"></script>
-    <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
+
+<script src="./config.js"></script>
+<script src="./script.js"></script>
+<script src="https://kit.fontawesome.com/8872bf04b0.js"
+        crossorigin="anonymous"></script>
+
 </body>
 </html>

@@ -7,7 +7,8 @@ const Cartdata=require('../controllers/Cart.controllers')
 const Admin=require('../controllers/Admin.controlers')
 const User=require('../controllers/User.controllers')
 const verifyToken = require("../Middleware/verifyToken");
-const purchase=require('../controllers/Purchase.controllers.js');
+const purchase=require('../controllers/Purchase.controllers');
+const wishlist=require('../controllers/wishlist.controllers')
 //products
 router.post('/postdata', verifyToken,upload.single('image'),Productdata.postProductData)
 router.get('/alldata',Productdata.getProductData)
@@ -50,4 +51,8 @@ router.get('/getpurchaseall', verifyToken, purchase.getAllPurchaseData);
 // Delete purchase
 router.delete('/purchase/:id', verifyToken, purchase.deletePurchaseData);
 router.patch('/purchase/:id/cancel',verifyToken,purchase.cancelPurchase);
+//wishlist
+router.get("/wishlist", verifyToken, wishlist.getWishlist);
+router.post("/wishlist", verifyToken, wishlist.addWishlist);
+router.delete("/wishlist/:id", verifyToken, wishlist.removeWishlist);
 module.exports=router
