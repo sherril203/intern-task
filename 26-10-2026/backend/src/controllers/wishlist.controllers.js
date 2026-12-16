@@ -1,5 +1,5 @@
 const ProductModel = require("../models/product.model");
-const wishlistModel = require("../models/wishlist.model");
+const { wishlistModel } = require("../models/wishlist.model");
 
 // GET LOGGED-IN USER'S CART
 const getWishlist = async (req, res) => {
