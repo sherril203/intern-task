@@ -1,9 +1,9 @@
 var validationCallback = null;
 const productParams = new URLSearchParams(window.location.search);
 const editId = productParams.get("id");
-
 let allProducts = [];
 let displayedProducts = [];
+let wishlistItems = [];
 
 function getPageName() {
     return window.location.pathname.split("/").pop().toLowerCase();
@@ -137,7 +137,7 @@ async function getCartProducts() {
 // ============================================================
 
 async function getWishlistProducts() {
-    const token = localStorage.getItem("token");
+   const token = localStorage.getItem("token");
 
     if (!token) return [];
 
@@ -153,6 +153,29 @@ async function getWishlistProducts() {
     return Array.isArray(result)
         ? result
         : result.data || [];
+}
+async function loadWishlistState() {
+    if (!localStorage.getItem("token")) {
+        wishlistItems = [];
+        return;
+    }
+
+    try {
+        wishlistItems = await getWishlistProducts();
+    } catch (error) {
+        console.error("Wishlist loading error:", error);
+        wishlistItems = [];
+    }
+}
+
+function getWishlistProductId(wishlistItem) {
+    const product = wishlistItem.productId ||
+        wishlistItem.product ||
+        wishlistItem.product_id;
+
+    return String(
+        product?._id || product || ""
+    );
 }
 async function addToWishlist(productId) {
     const token = localStorage.getItem("token");
@@ -196,16 +219,95 @@ async function addToWishlist(productId) {
         return false;
     }
 }
+function updateProductWishlistButton(button, wishlistItem) {
+    if (!button) return;
+
+    if (wishlistItem) {
+        button.classList.add("active");
+        button.dataset.wishlistId = wishlistItem._id;
+        button.innerHTML = '<i class="fa-solid fa-heart"></i>';
+        button.setAttribute("aria-label", "Remove from wishlist");
+        button.setAttribute("title", "Remove from wishlist");
+    } else {
+        button.classList.remove("active");
+        delete button.dataset.wishlistId;
+        button.innerHTML = '<i class="fa-regular fa-heart"></i>';
+        button.setAttribute("aria-label", "Add to wishlist");
+        button.setAttribute("title", "Add to wishlist");
+    }
+}
+async function toggleProductWishlist(product, button) {
+    if (!localStorage.getItem("token")) {
+        showValidation(
+            "Please login to add products to wishlist.",
+            "Login Required",
+            "error"
+        );
+        return;
+    }
+
+    if (button.disabled) return;
+    button.disabled = true;
+
+    try {
+        const existingItem = wishlistItems.find(item =>
+            getWishlistProductId(item) === String(product._id)
+        );
+
+        if (existingItem) {
+            await removeFromWishlist(existingItem._id);
+
+            wishlistItems = wishlistItems.filter(
+                item => item._id !== existingItem._id
+            );
+
+            updateProductWishlistButton(button, null);
+
+            showValidation(
+                "Product removed from wishlist.",
+                "Wishlist Updated",
+                "success"
+            );
+
+        } else {
+            const added = await addToWishlist(product._id);
+
+            if (added) {
+                wishlistItems = await getWishlistProducts();
+
+                const savedItem = wishlistItems.find(item =>
+                    getWishlistProductId(item) === String(product._id)
+                );
+
+                updateProductWishlistButton(
+                    button,
+                    savedItem || null
+                );
+            }
+        }
+
+    } catch (error) {
+        console.error("Product wishlist update error:", error);
+
+        showValidation(
+            error.message,
+            "Wishlist Error",
+            "error"
+        );
+
+    } finally {
+        button.disabled = false;
+    }
+}
 // ============================================================
 // PRODUCT DETAILS WISHLIST
 // ============================================================
+
 
 async function initializeDetailWishlist(product) {
     const wishlistButton = document.getElementById("detailWishlist");
 
     if (!wishlistButton) return;
-
-    const token = localStorage.getItem("token");
 
     wishlistButton.disabled = false;
 
@@ -214,36 +316,15 @@ async function initializeDetailWishlist(product) {
     wishlistButton.innerHTML =
         '<i class="fa-regular fa-heart"></i> Wishlist';
 
-    if (!token) return;
+    delete wishlistButton.dataset.wishlistId;
 
-    try {
-        const wishlist = await getWishlistProducts();
-
-        const existingItem = wishlist.find(item => {
-            const savedProductId =
-                item.productId?._id || item.productId;
-
-            return String(savedProductId) === String(product._id);
-        });
-
-        if (existingItem) {
-            wishlistButton.classList.add("active");
-
-            wishlistButton.innerHTML =
-                '<i class="fa-solid fa-heart"></i> Wishlisted';
-
-            wishlistButton.dataset.wishlistId = existingItem._id;
-        } else {
-            delete wishlistButton.dataset.wishlistId;
-        }
-
-    } catch (error) {
-        console.error("Wishlist loading error:", error);
-    }
-
+    // Attach click handler FIRST
     wishlistButton.onclick = async () => {
 
-        if (!localStorage.getItem("token")) {
+        const token = localStorage.getItem("token");
+
+        // Login check
+        if (!token) {
             showValidation(
                 "Please login to use wishlist.",
                 "Login Required",
@@ -257,6 +338,7 @@ async function initializeDetailWishlist(product) {
         try {
             const wishlistId = wishlistButton.dataset.wishlistId;
 
+            // REMOVE FROM WISHLIST
             if (wishlistId) {
 
                 await removeFromWishlist(wishlistId);
@@ -276,30 +358,71 @@ async function initializeDetailWishlist(product) {
 
             } else {
 
+                // ADD TO WISHLIST
                 const added = await addToWishlist(product._id);
 
                 if (added) {
+
                     wishlistButton.classList.add("active");
 
                     wishlistButton.innerHTML =
                         '<i class="fa-solid fa-heart"></i> Wishlisted';
 
-                    // Reload to get the saved wishlist record ID
-                    await initializeDetailWishlistState(product, wishlistButton);
+                    // Get saved wishlist record ID
+                    await initializeDetailWishlistState(
+                        product,
+                        wishlistButton
+                    );
+
+                    showValidation(
+                        "Product added to wishlist.",
+                        "Wishlist Updated",
+                        "success"
+                    );
                 }
             }
 
         } catch (error) {
+
             showValidation(
                 error.message,
                 "Wishlist Error",
                 "error"
             );
+
         } finally {
             wishlistButton.disabled = false;
         }
     };
+
+    // Load existing wishlist only when logged in
+    if (!localStorage.getItem("token")) return;
+
+    try {
+        const wishlist = await getWishlistProducts();
+
+        const existingItem = wishlist.find(item => {
+            const savedProductId =
+                item.productId?._id || item.productId;
+
+            return String(savedProductId) === String(product._id);
+        });
+
+        if (existingItem) {
+
+            wishlistButton.classList.add("active");
+
+            wishlistButton.innerHTML =
+                '<i class="fa-solid fa-heart"></i> Wishlisted';
+
+            wishlistButton.dataset.wishlistId = existingItem._id;
+        }
+
+    } catch (error) {
+        console.error("Wishlist loading error:", error);
+    }
 }
+
 
 
 async function initializeDetailWishlistState(product, button) {
@@ -392,6 +515,10 @@ function initializeApp() {
 if (pageName === "orders.html") {
     getOrders();
 }
+// My Wishlist page
+if (pageName === "wishlist.html") {
+    loadWishlistPage();
+}
     // Checkout
   const checkoutButton = document.getElementById("checkoutBtn");
 
@@ -416,14 +543,20 @@ async function loadProducts(mode = "all") {
     try {
         allProducts = await getAllProducts();
 
+        // Load wishlist before displaying products
+        await loadWishlistState();
+
         displayedProducts = mode === "home"
             ? allProducts.slice(0, 4)
             : [...allProducts];
 
         displayProducts(displayedProducts);
+
     } catch (error) {
         console.error("Product loading error:", error);
-        productList.innerHTML = "<p>Unable to load products. Please try again.</p>";
+
+        productList.innerHTML =
+            "<p>Unable to load products. Please try again.</p>";
     }
 }
 
@@ -449,10 +582,14 @@ function displayProducts(products) {
         const fragment = template.content.cloneNode(true);
         const productElement = fragment.querySelector(".dynamic-product");
 
+        // Wishlist button
+        const wishlistButton = fragment.querySelector(".product-wishlist");
+
         if (productElement) {
             productElement.dataset.category = Array.isArray(item.category)
                 ? item.category.join(",")
                 : item.category || "";
+
             productElement.dataset.brand = item.brand || "";
         }
 
@@ -469,10 +606,14 @@ function displayProducts(products) {
             image.alt = item.product_title || "Product";
             image.style.cursor = "pointer";
             image.addEventListener("click", () => openProduct(item._id));
-            image.onerror = function () { this.style.display = "none"; };
+            image.onerror = function () {
+                this.style.display = "none";
+            };
         }
 
-        if (category) category.textContent = item.category || "Uncategorized";
+        if (category) {
+            category.textContent = item.category || "Uncategorized";
+        }
 
         if (title) {
             title.textContent = item.product_title || "No title";
@@ -480,39 +621,61 @@ function displayProducts(products) {
             title.addEventListener("click", () => openProduct(item._id));
         }
 
-        if (price) price.textContent = formatPrice(item.price);
+        if (price) {
+            price.textContent = formatPrice(item.price);
+        }
 
-      if (originalPrice) {
-    const original = getNumericPrice(item.original_price);
-    const current = getNumericPrice(item.price);
+        if (originalPrice) {
+            const original = getNumericPrice(item.original_price);
+            const current = getNumericPrice(item.price);
 
-    if (original > current) {
-        originalPrice.textContent = formatPrice(item.original_price);
-        originalPrice.style.display = "block";
-    } else {
-        originalPrice.textContent = "";
-        originalPrice.style.display = "none";
-    }
-}
+            if (original > current) {
+                originalPrice.textContent = formatPrice(item.original_price);
+                originalPrice.style.display = "block";
+            } else {
+                originalPrice.textContent = "";
+                originalPrice.style.display = "none";
+            }
+        }
 
-if (cartButton) {
-    cartButton.onclick = async () => {
-        await addProductToCart({
-            ...item,
-            quantity: 1
-        });
-    };
-}
+        if (cartButton) {
+            cartButton.onclick = async () => {
+                await addProductToCart({
+                    ...item,
+                    quantity: 1
+                });
+            };
+        }
 
-if (buyButton) {
-    buyButton.onclick = () => {
-        buyNow(item);
-    };
-}
+        if (buyButton) {
+            buyButton.onclick = () => {
+                buyNow(item);
+            };
+        }
+
+        // Wishlist heart button
+        if (wishlistButton) {
+            const savedItem = wishlistItems.find(saved =>
+                getWishlistProductId(saved) === String(item._id)
+            );
+
+            updateProductWishlistButton(
+                wishlistButton,
+                savedItem || null
+            );
+
+            wishlistButton.addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                toggleProductWishlist(item, wishlistButton);
+            });
+        }
 
         productList.appendChild(fragment);
     });
 }
+
 
 // ============================================================
 // TOP FILTERS + SIDEBAR SEARCH/FILTERS
@@ -1266,12 +1429,12 @@ if (wishlistButton) {
 // ============================================================
 // AUTHENTICATION - SIGNUP, LOGIN, LOGOUT
 // ============================================================
+
 async function login(event) {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail")?.value.trim();
     const password = document.getElementById("loginPassword")?.value;
-    const selectedRole = document.getElementById("loginRole")?.value || "user";
 
     if (!email || !password) {
         showValidation(
@@ -1283,11 +1446,7 @@ async function login(event) {
     }
 
     try {
-        const endpoint = selectedRole === "admin"
-            ? "/adminLogin"
-            : "/userLogin";
-
-        const response = await fetch(`${API}${endpoint}`, {
+        const response = await fetch(`${API}/userLogin`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -1296,32 +1455,26 @@ async function login(event) {
         });
 
         const result = await readJsonResponse(response);
-
         const data = result.data || result;
 
-        const account = selectedRole === "admin"
-            ? (data.admin || data.Admin || data.user || data.User)
-            : (data.User || data.user || data.userData || data.account);
+        const account =
+            data.User ||
+            data.user ||
+            data.userData ||
+            data.account ||
+            {};
 
         const token = data.token || result.token;
 
-        if (!token || !account) {
-            throw new Error("Login response is missing account or token.");
-        }
-
-        const actualRole = String(
-            account.role || selectedRole
-        ).trim().toLowerCase();
-
-        if (actualRole !== selectedRole) {
-            throw new Error("Selected role does not match account role.");
+        if (!token) {
+            throw new Error("Login response is missing token.");
         }
 
         localStorage.setItem("token", token);
-        localStorage.setItem("role", actualRole);
+        localStorage.setItem("role", "user");
         localStorage.setItem(
             "username",
-            account.username || account.name || account.adminname || ""
+            account.username || account.name || ""
         );
         localStorage.setItem("email", account.email || email);
 
@@ -1330,14 +1483,12 @@ async function login(event) {
             "Welcome",
             "success",
             () => {
-                window.location.href = actualRole === "admin"
-                    ? "./Admin.html"
-                    : "./index.html";
+                window.location.href = "./index.html";
             }
         );
 
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("User Login Error:", error);
 
         showValidation(
             error.message || "Login failed.",
@@ -1346,6 +1497,7 @@ async function login(event) {
         );
     }
 }
+
 
 function logoutUser(event) {
     if (event) event.preventDefault();
@@ -1359,15 +1511,6 @@ function logoutUser(event) {
 
 function logout(event) {
     logoutUser(event);
-}
-
-function openAdmin() {
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
-
-    window.location.href = token && role === "admin"
-        ? "./Admin.html"
-        : "./login.html";
 }
 
 function handleAuth() {
@@ -2464,6 +2607,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+
 async function signup(event) {
     event.preventDefault();
 
@@ -2471,9 +2615,6 @@ async function signup(event) {
         const name = document.getElementById("signupName")?.value.trim();
         const email = document.getElementById("signupEmail")?.value.trim();
         const password = document.getElementById("signupPassword")?.value;
-        const role = (
-            document.getElementById("signupRole")?.value || "user"
-        ).trim().toLowerCase();
 
         if (!name || !email || !password) {
             showValidation(
@@ -2485,21 +2626,20 @@ async function signup(event) {
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-            showValidation("Please enter a valid email.", "Invalid Email", "error");
+            showValidation(
+                "Please enter a valid email.",
+                "Invalid Email",
+                "error"
+            );
             return;
         }
 
-        const endpoint = role === "admin"
-            ? "/adminRegister"
-            : "/userRegister";
-
-        const response = await fetch(`${API}${endpoint}`, {
+        const response = await fetch(`${API}/userRegister`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                name,
                 username: name,
                 email,
                 password
@@ -2521,7 +2661,7 @@ async function signup(event) {
         );
 
     } catch (error) {
-        console.error("Signup error:", error);
+        console.error("User Signup Error:", error);
 
         showValidation(
             error.message || "Unable to connect to server.",
@@ -2530,6 +2670,7 @@ async function signup(event) {
         );
     }
 }
+
 
 function showSignup(event) {
     event.preventDefault();
@@ -2543,4 +2684,118 @@ function showLogin(event) {
 
     document.getElementById("authBox")
         ?.classList.remove("show-signup");
+}
+async function loadWishlistPage() {
+    const wishlistList = document.getElementById("wishlistList");
+
+    if (!wishlistList) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        wishlistList.innerHTML = `
+            <p>Please login to view your wishlist.</p>
+        `;
+        return;
+    }
+
+    try {
+        wishlistList.innerHTML = "<p>Loading your wishlist...</p>";
+
+        const response = await fetch(`${API}/wishlist`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const result = await readJsonResponse(response);
+        const wishlist = result.data || [];
+
+        if (wishlist.length === 0) {
+            wishlistList.innerHTML = `
+                <div class="empty-wishlist">
+                    <i class="fa-regular fa-heart" style="display:flex; justify-content:center;font-size:30px"></i>
+                    <h3 style="display:flex; justify-content:center;">Your wishlist is empty</h3>
+                    <p style="display:flex; justify-content:center;">Add your favourite products to see them here.</p>
+                    <a href="Products.html" style="display:flex; justify-content:center;">Explore Products</a>
+                </div>
+            `;
+            return;
+        }
+wishlistList.innerHTML = wishlist.map(item => {
+    const product = item.productId;
+
+    if (!product) return "";
+
+    const image = product.product_image || product.image;
+    const name = product.product_name || product.product_title;
+    const category = product.Category || product.category;
+    const price = product.product_price ?? product.price;
+    const originalPrice = product.original_price;
+
+    return `
+        <div class="wishlist-card">
+
+            <div class="wishlist-image-wrapper">
+
+                <img src="${getImageUrl(image)}" alt="${name}">
+
+                <button class="wishlist-heart active"
+                    onclick="removeWishlistItem('${item._id}')"
+                    title="Remove from wishlist">
+                    <i class="fa-solid fa-heart"></i>
+                </button>
+
+            </div>
+
+            <div class="wishlist-details">
+
+                <p class="category">${category || ""}</p>
+
+                <h3>${name}</h3>
+
+                <div class="wishlist-price">
+                    <strong>₹${price}</strong>
+                    ${originalPrice ? `<del>₹${originalPrice}</del>` : ""}
+                </div>
+
+            </div>
+
+        </div>
+    `;
+}).join("");
+
+    } catch (error) {
+        console.error("Wishlist loading error:", error);
+
+        wishlistList.innerHTML = `
+            <p>Unable to load wishlist. Please try again.</p>
+        `;
+    }
+}
+
+async function removeWishlistItem(wishlistId) {
+    const token = localStorage.getItem("token");
+
+    try {
+        const response = await fetch(`${API}/wishlist/${wishlistId}`, {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const result = await readJsonResponse(response);
+
+        showValidation(
+            result.message || "Product removed from wishlist",
+            "Wishlist",
+            "success"
+        );
+
+        loadWishlistPage();
+
+    } catch (error) {
+        showValidation(error.message, "Error", "error");
+    }
 }

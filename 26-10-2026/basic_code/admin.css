@@ -1075,3 +1075,68 @@ input {
     background: #e5e7eb;
     color: #6b7280;
 }
+.auth-container {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.authbox {
+    position: relative;
+    width: 450px;
+    max-width: 100%;
+    min-height: 500px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.authform {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.loginform {
+    left: 0;
+}
+
+.authform form {
+    width: 100%;
+}
+
+.authform form div {
+    margin-bottom: 20px;
+}
+
+.authform input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.authform button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .authbox {
+        width: 100%;
+        height: auto;
+        min-height: 500px;
+    }
+
+    .authform {
+        width: 100%;
+        padding: 25px;
+    }
+}

@@ -47,6 +47,12 @@ const Adminlogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Please enter email and password"
+            });
+        }
+
         const existdata = await AdminModel.findOne({ email });
 
         if (!existdata) {
@@ -66,7 +72,7 @@ const Adminlogin = async (req, res) => {
             });
         }
 
-        const token = tokengenerator(existdata._id);
+        const token = tokengenerator(existdata._id, "user");
 
         return res.status(200).json({
             message: "Admin login successful",
@@ -82,10 +88,10 @@ const Adminlogin = async (req, res) => {
         });
 
     } catch (err) {
-        console.error("Login error:", err);
+        console.error("Admin Login Error:", err);
 
         return res.status(500).json({
-            message: "Login failed"
+            message: "Admin login failed"
         });
     }
 };

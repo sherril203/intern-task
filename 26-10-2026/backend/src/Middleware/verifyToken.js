@@ -18,6 +18,15 @@ const verifyToken = (req, res, next) => {
             process.env.jwt_secret
         );
 
+        if (
+            !decoded.id ||
+            !["user", "admin"].includes(decoded.role)
+        ) {
+            return res.status(401).json({
+                message: "Invalid token data"
+            });
+        }
+
         req.user = decoded;
 
         next();

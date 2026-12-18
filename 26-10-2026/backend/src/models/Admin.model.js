@@ -1,8 +1,21 @@
-const mongoose=require('mongoose');
-const AdminSchema=new mongoose.Schema({
-    username:{type:String},
-    email:{type:String},
-    password:{type:String}
-})
-const adminModel=mongoose.model('admin',AdminSchema);
-module.exports=adminModel
+const mongoose = require('mongoose');
+
+const AdminSchema = new mongoose.Schema({
+    username: {
+        type: String,
+        required: true
+    },
+    email: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    password: {
+        type: String,
+        required: true
+    }
+});
+
+const AdminModel = mongoose.model('admin', AdminSchema);
+
+module.exports = AdminModel;

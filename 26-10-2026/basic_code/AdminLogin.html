@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
+    <title>Admin Login</title>
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <div class="authbox" id="authBox">
+            <div class="authform loginform">
+                <h2>Admin Login</h2>
+                <p>Login to access your dashboard</p>
+                <form onsubmit="adminLogin(event)">
+                    <div>
+                        <label>Email</label>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="Enter admin email"
+                            required>
+                    </div>
+                    <div>
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter password"
+                            required>
+                    </div>
+                    <button type="submit" class="form-submit">
+                        Login
+                    </button>
+                </form>
+                
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Validation Popup -->
+    <div class="validation-overlay" id="validationPopup">
+
+        <div class="validation-modal">
+
+            <div class="validation-icon" id="validationIcon">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+
+            <h3 id="validationTitle">Notification</h3>
+            <p id="validationMessage">Please check your details.</p>
+
+            <div class="validation-actions">
+                <button type="button" id="validationConfirm">Confirm</button>
+                <button type="button" id="validationClose">Okay</button>
+            </div>
+
+        </div>
+
+    </div>
+
+<script src="./config.js"></script>
+<script src="./script.js"></script>
+<script src="./admin.js"></script>
+
+    <script src="https://kit.fontawesome.com/8872bf04b0.js"
+        crossorigin="anonymous"></script>
+
+</body>
+</html>

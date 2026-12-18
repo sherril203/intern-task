@@ -125,33 +125,37 @@
 
         <!-- Product Template -->
         <template id="productTemplate">
-            <div class="dynamic-product">
+    <div class="dynamic-product">
 
-                <img src="" alt="Product" class="product-image" style="cursor:pointer;">
+        <img src="" alt="Product" class="product-image" style="cursor:pointer;">
 
-                <p class="category"></p>
+        <button class="product-wishlist" type="button" aria-label="Add to wishlist">
+            <i class="fa-regular fa-heart"></i>
+        </button>
 
-                <p class="title" style="cursor:pointer;"></p>
+        <p class="category"></p>
 
-                <div class="price-row">
-    <p class="price"></p>
-    <p class="original-price"></p>
-</div>
+        <p class="title" style="cursor:pointer;"></p>
 
-                <div class="product-btn">
+        <div class="price-row">
+            <p class="price"></p>
+            <p class="original-price"></p>
+        </div>
 
-                    <button class="cart" type="button">
-                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
-                    </button>
+        <div class="product-btn">
 
-                  <button class="buy" type="button">
-    <i class="fa-solid fa-basket-shopping"></i> Buy Now
-</button>
+            <button class="cart" type="button">
+                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+            </button>
 
-                </div>
+            <button class="buy" type="button">
+                <i class="fa-solid fa-basket-shopping"></i> Buy Now
+            </button>
 
-            </div>
-        </template>
+        </div>
+
+    </div>
+</template>
 
         <!-- Explore More Button -->
         <div style="display:flex; justify-content:center; padding:8px;">

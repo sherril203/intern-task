@@ -291,33 +291,36 @@
 
 
             <!-- PRODUCT TEMPLATE -->
-            <template id="productTemplate">
-                <div class="dynamic-product">
+           <template id="productTemplate">
+    <div class="dynamic-product">
 
-                    <img src="" alt="Product" class="product-image" style="cursor:pointer;">
+        <img src="" alt="Product" class="product-image" style="cursor:pointer;">
 
-                    <p class="category"></p>
+        <button class="product-wishlist" type="button" aria-label="Add to wishlist">
+            <i class="fa-regular fa-heart"></i>
+        </button>
 
-                    <p class="title" style="cursor:pointer;"></p>
+        <p class="category"></p>
 
-                    <div class="price-row">
-                        <p class="price"></p>
-                        <p class="original-price"></p>
-                    </div>
-                    <div class="product-btn">
+        <p class="title" style="cursor:pointer;"></p>
 
-                        <button class="cart" type="button">
-                            <i class="fa-solid fa-cart-shopping"></i> Add to Cart
-                        </button>
+        <div class="price-row">
+            <p class="price"></p>
+            <p class="original-price"></p>
+        </div>
 
-                       <button class="buy" type="button">
-    <i class="fa-solid fa-basket-shopping"></i> Buy Now
-</button>
+        <div class="product-btn">
+            <button class="cart" type="button">
+                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+            </button>
 
-                    </div>
+            <button class="buy" type="button">
+                <i class="fa-solid fa-basket-shopping"></i> Buy Now
+            </button>
+        </div>
 
-                </div>
-            </template>
+    </div>
+</template>
 
         </div>
         <div class="cart-overlay" id="cartOverlay"></div>

@@ -4,16 +4,14 @@ const bcrypt = require('bcrypt');
 
 const UserRegister = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { username, email, password } = req.body;
 
-        // Validate fields
-        if (!name || !email || !password) {
+        if (!username || !email || !password) {
             return res.status(400).json({
                 message: "Please fill all required fields"
             });
         }
 
-        // Check existing user
         const existdata = await UserModel.findOne({ email });
 
         if (existdata) {
@@ -22,15 +20,12 @@ const UserRegister = async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
-        const savedUser = await UserModel.create({
-            username: name,
+        await UserModel.create({
+            username,
             email,
-            password: hashedPassword,
-            role: "user"
+            password: hashedPassword
         });
 
         return res.status(201).json({
@@ -52,6 +47,12 @@ const Userlogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Please enter email and password"
+            });
+        }
+
         const existdata = await UserModel.findOne({ email });
 
         if (!existdata) {
@@ -71,7 +72,7 @@ const Userlogin = async (req, res) => {
             });
         }
 
-        const token = tokengenerator(existdata._id);
+        const token = tokengenerator(existdata._id, "user");
 
         return res.status(200).json({
             message: "User login successful",
@@ -80,8 +81,7 @@ const Userlogin = async (req, res) => {
                 User: {
                     id: existdata._id,
                     username: existdata.username,
-                    email: existdata.email,
-                    role: existdata.role
+                    email: existdata.email
                 }
             }
         });

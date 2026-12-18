@@ -9,6 +9,7 @@ const User=require('../controllers/User.controllers')
 const verifyToken = require("../Middleware/verifyToken");
 const purchase=require('../controllers/Purchase.controllers');
 const wishlist=require('../controllers/wishlist.controllers')
+const verifyAdmin = require("../Middleware/verifyAdmin");
 //products
 router.post('/postdata', verifyToken,upload.single('image'),Productdata.postProductData)
 router.get('/alldata',Productdata.getProductData)
@@ -32,6 +33,7 @@ router.post('/userRegister',User.UserRegister);
 router.post('/userLogin',User.Userlogin)
 // User profile
 router.get('/profile', verifyToken, User.getUserProfile);
+router.get("/adminprofile", verifyToken, Admin.getAdminProfile);
 
 //contact
 router.post('/contact',Contactform.postContact);

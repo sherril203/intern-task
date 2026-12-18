@@ -1,4 +1,80 @@
+async function adminLogin(event) {
+    event.preventDefault();
 
+    const email = document.getElementById("loginEmail")?.value.trim();
+    const password = document.getElementById("loginPassword")?.value;
+
+    if (!email || !password) {
+        showValidation(
+            "Please enter email and password.",
+            "Required Fields",
+            "error"
+        );
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API}/adminLogin`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, password })
+        });
+
+        const result = await readJsonResponse(response);
+        const data = result.data || result;
+
+        const admin = data.admin || data.Admin;
+        const token = data.token || result.token;
+
+        if (!token || !admin) {
+            throw new Error("Invalid admin login response.");
+        }
+
+        localStorage.setItem("token", token);
+        localStorage.setItem("role", "admin");
+        localStorage.setItem("username", admin.username || "");
+        localStorage.setItem("email", admin.email || email);
+
+        showValidation(
+            "Admin login successful!",
+            "Welcome Admin",
+            "success",
+            () => {
+                window.location.href = "./Admin.html";
+            }
+        );
+
+    } catch (error) {
+        console.error("Admin Login Error:", error);
+
+        showValidation(
+            error.message || "Admin login failed.",
+            "Login Failed",
+            "error"
+        );
+    }
+}
+
+function adminLogout(event) {
+    if (event) event.preventDefault();
+
+    ["token", "role", "username", "email", "admin", "user"].forEach(key => {
+        localStorage.removeItem(key);
+    });
+
+    window.location.replace("./AdminLogin.html");
+}
+
+function openAdmin() {
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    window.location.href = token && role === "admin"
+        ? "./Admin.html"
+        : "./AdminLogin.html";
+}
 async function get() {
     const productList = document.getElementById("adminProductList");
     const template = document.getElementById("adminProductTemplate");
