@@ -2356,7 +2356,8 @@ async function getOrders() {
                 <div class="order-card">
 
                     <div class="order-heading">
-                        <h3>Order #${index + 1}</h3>
+                        <h3 style=
+                        "color:black">Order #${index + 1}</h3>
                         <span class="${isCancelled ? 'cancelled-status' : 'purchased-status'}">
                             ${group.status || "Purchased"}
                         </span>
