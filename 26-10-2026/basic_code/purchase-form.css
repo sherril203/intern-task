@@ -4,31 +4,34 @@
 
 .purchase-dashboard {
     min-height: 100vh;
-    background: var(--bg-page, #F1F5F9);
-    padding: 35px 20px;
+    background: #F8FAFC;
+    padding: 40px 20px;
     box-sizing: border-box;
 }
 
 .purchase-main {
-    max-width: 1100px;
+    max-width: 1120px;
     margin: 0 auto;
 }
 
 /* Main Form */
 
 .purchase-container {
-    background: var(--bg-surface, #FFFFFF);
-    padding: 30px;
-    border: 1px solid var(--border-color, #E2E8F0);
-    border-radius: var(--radius-lg, 14px);
-    box-shadow: var(--shadow-sm, 0 5px 25px rgba(15, 23, 42, 0.07));
+    background: #FFFFFF;
+    padding: 34px;
+    border: 1px solid #E2E8F0;
+    border-top: 4px solid #0D9488;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
 }
 
 .purchase-heading {
     text-align: center;
-    font-size: 25px;
-    color: var(--text-primary, #0F172A);
+    font-size: 27px;
+    font-weight: 750;
+    color: #0F172A;
     margin: 0 0 30px;
+    letter-spacing: -0.02em;
 }
 
 /* Two Column Layout */
@@ -36,7 +39,7 @@
 .purchase-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 25px;
+    gap: 26px;
 }
 
 /* Sections */
@@ -44,17 +47,18 @@
 .purchase-product-section,
 .purchase-customer-section {
     padding: 24px;
-    background: var(--bg-muted, #F8FAFC);
-    border: 1px solid var(--border-color, #E2E8F0);
-    border-radius: var(--radius-md, 12px);
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
 }
 
 .purchase-section-title {
     font-size: 18px;
-    color: var(--primary, #2563EB);
+    font-weight: 700;
+    color: #0F766E;
     margin: 0 0 22px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--border-color, #E2E8F0);
+    border-bottom: 1px solid #CBD5E1;
 }
 
 /* Input Fields */
@@ -76,22 +80,27 @@
 .purchase-field textarea,
 .purchase-field select {
     width: 100%;
-    padding: 11px 12px;
-    border: 1px solid var(--border-strong, #CBD5E1);
-    border-radius: 7px;
-    background: var(--bg-surface, #FFFFFF);
-    color: var(--text-body, #1E293B);
+    padding: 11px 13px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #0F172A;
     font-size: 14px;
     box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.purchase-field input[readonly] {
+    background: #F1F5F9;
+    color: #475569;
+}
+
 .purchase-field input:focus,
 .purchase-field textarea:focus,
 .purchase-field select:focus {
-    border-color: var(--primary, #2563EB);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    border-color: #0D9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 
 .purchase-field textarea {
@@ -117,22 +126,23 @@
 }
 
 .purchase-submit-btn {
-    min-width: 180px;
-    padding: 13px 25px;
-    background: var(--primary, #2563EB);
-    color: var(--text-inverse, #FFFFFF);
+    min-width: 210px;
+    padding: 13px 28px;
+    background: linear-gradient(135deg, #0D9488, #0F766E);
+    color: #FFFFFF;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
 }
 
 .purchase-submit-btn:hover:not(:disabled) {
-    background: var(--primary-hover, #1D4ED8);
+    background: linear-gradient(135deg, #0F766E, #115E59);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    box-shadow: 0 10px 22px rgba(13, 148, 136, 0.3);
 }
 
 /* ==================================
@@ -203,13 +213,13 @@
 
 #validationConfirm,
 #validationClose {
-    background: var(--primary, #2563EB);
-    color: var(--text-inverse, #FFFFFF);
+    background: #0D9488;
+    color: #FFFFFF;
 }
 
 #validationConfirm:hover:not(:disabled),
 #validationClose:hover:not(:disabled) {
-    background: var(--primary-hover, #1D4ED8);
+    background: #0F766E;
 }
 
 /* ==================================

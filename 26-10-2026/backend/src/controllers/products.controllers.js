@@ -16,13 +16,21 @@ const postProductData = async (req, res) => {
                 message: "Please enter a valid quantity"
             });
         }
+console.log("Description:", req.body.description);
+console.log("All Body:", req.body);
+      const data = {
+    product_title: req.body.product_title,
+    description: req.body.description,
+    category: req.body.category,
+    price: req.body.price,
+    original_price: req.body.original_price,
+    brand: req.body.brand,
+    quantity,
+    status: quantity === 0 ? "out of stock" :
+        quantity <= 5 ? "low stock" : "available"
+};
 
-        const data = {
-            ...req.body,
-            quantity,
-            status: quantity === 0 ? "out of stock" :
-    quantity <= 5 ? "low stock" : "available"
-        };
+console.log("Data before saving:", data);
 
         if (req.file) {
             data.image = req.file.filename;
@@ -73,17 +81,18 @@ const updateProductData = async (req, res) => {
                 message: "Please enter a valid quantity"
             });
         }
-
-        const update = {
-            product_title: req.body.product_title,
-            category: req.body.category,
-            price: req.body.price,
-            original_price: req.body.original_price,
-            brand: req.body.brand,
-            quantity: quantity,
-            status: quantity === 0 ? "out of stock" :
-                quantity <= 5 ? "low stock" : "available"
-        };
+console.log("Update Description:", req.body.description);
+const update = {
+    product_title: req.body.product_title,
+    description: req.body.description || "",
+    category: req.body.category,
+    price: req.body.price,
+    original_price: req.body.original_price,
+    brand: req.body.brand,
+    quantity,
+    status: quantity === 0 ? "out of stock" :
+        quantity <= 5 ? "low stock" : "available"
+};
 
         // Update image only when a new image is uploaded
         if (req.file) {

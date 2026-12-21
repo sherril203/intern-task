@@ -314,7 +314,7 @@ async function initializeDetailWishlist(product) {
     // Default state
     wishlistButton.classList.remove("active");
     wishlistButton.innerHTML =
-        '<i class="fa-regular fa-heart"></i> Wishlist';
+        '<i class="fa-regular fa-heart"></i>';
 
     delete wishlistButton.dataset.wishlistId;
 
@@ -366,7 +366,7 @@ async function initializeDetailWishlist(product) {
                     wishlistButton.classList.add("active");
 
                     wishlistButton.innerHTML =
-                        '<i class="fa-solid fa-heart"></i> Wishlisted';
+                        '<i class="fa-solid fa-heart"></i> ';
 
                     // Get saved wishlist record ID
                     await initializeDetailWishlistState(
@@ -1316,6 +1316,7 @@ async function loadProductDetails() {
 
         const image = document.getElementById("detailImage");
         const title = document.getElementById("detailTitle");
+        const description = document.getElementById("description");
         const category = document.getElementById("detailCategory");
         const originalPrice = document.getElementById("detailOriginalPrice");
         const quantity = document.getElementById("detailQuantity");
@@ -1336,11 +1337,16 @@ async function loadProductDetails() {
         if (title) {
             title.textContent = product.product_title || "No title";
         }
+       if (description) {
+    description.textContent =
+        product.Description || product.description || "No description available";
+}
 
         if (category) {
             category.textContent = product.category || "N/A";
         }
-
+// Display related products
+displayRelatedProducts(product, products);
         if (originalPrice) {
             const original = getNumericPrice(product.original_price);
             const current = getNumericPrice(product.price);
@@ -1626,6 +1632,7 @@ async function post(event) {
 
     const fields = [
         "product_title",
+        "description",
         "category",
         "price",
         "original_price",
@@ -1714,6 +1721,7 @@ async function loadProduct() {
 
         const fields = [
             ["product_title", product.product_title],
+             ["description", product.description],
             ["category", product.category],
             ["price", product.price],
             ["original_price", product.original_price],
@@ -1868,7 +1876,8 @@ function displayRemovedProducts() {
         const details = document.createElement("div");
         const title = document.createElement("h4");
         title.textContent = product.product_title || "Product";
-
+ const description = document.createElement("p");
+        description.textContent = product.description || "description";
         const price = document.createElement("p");
         price.textContent = formatPrice(product.price);
 
@@ -2061,6 +2070,7 @@ async function postpurchase(event) {
     const fields = {
         product_image: document.getElementById("image").dataset.image || document.getElementById("image").value || "",
         product_name: document.getElementById("product_title").value.trim(),
+        description:document.getElementById("description").value.trim(),
         Category: document.getElementById("category").value.trim(),
         Brand: document.getElementById("brand").value.trim(),
         Quantity: quantity,
@@ -2186,10 +2196,10 @@ async function loadPurchaseDetails() {
 
         document.getElementById("product_title").value =
             product.product_title || "";
-
+        document.getElementById("description").value =
+            product.description || "";
         document.getElementById("category").value =
             product.category || "";
-
         document.getElementById("brand").value =
             product.brand || "";
 
@@ -2687,20 +2697,27 @@ function showLogin(event) {
 }
 async function loadWishlistPage() {
     const wishlistList = document.getElementById("wishlistList");
+    const wishlistCount = document.getElementById("wishlistCount");
 
     if (!wishlistList) return;
 
     const token = localStorage.getItem("token");
 
     if (!token) {
+        if (wishlistCount) wishlistCount.textContent = "0 Items";
         wishlistList.innerHTML = `
-            <p>Please login to view your wishlist.</p>
+            <div class="empty-wishlist">
+                <i class="fa-regular fa-heart"></i>
+                <h3>Please login to view your wishlist</h3>
+                <p>Sign in to see and manage your saved products.</p>
+                <a href="login.html">Go to Login</a>
+            </div>
         `;
         return;
     }
 
     try {
-        wishlistList.innerHTML = "<p>Loading your wishlist...</p>";
+        wishlistList.innerHTML = `<p class="wishlist-status">Loading your wishlist...</p>`;
 
         const response = await fetch(`${API}/wishlist`, {
             headers: {
@@ -2709,67 +2726,114 @@ async function loadWishlistPage() {
         });
 
         const result = await readJsonResponse(response);
-        const wishlist = result.data || [];
+        const wishlist = (result.data || []).filter(item => item && item.productId);
+
+        if (wishlistCount) {
+            wishlistCount.textContent = `${wishlist.length} ${wishlist.length === 1 ? "Item" : "Items"}`;
+        }
 
         if (wishlist.length === 0) {
             wishlistList.innerHTML = `
                 <div class="empty-wishlist">
-                    <i class="fa-regular fa-heart" style="display:flex; justify-content:center;font-size:30px"></i>
-                    <h3 style="display:flex; justify-content:center;">Your wishlist is empty</h3>
-                    <p style="display:flex; justify-content:center;">Add your favourite products to see them here.</p>
-                    <a href="Products.html" style="display:flex; justify-content:center;">Explore Products</a>
+                    <i class="fa-regular fa-heart"></i>
+                    <h3>Your wishlist is empty</h3>
+                    <p>Add your favourite products to see them here.</p>
+                    <a href="Products.html">Explore Products</a>
                 </div>
             `;
             return;
         }
-wishlistList.innerHTML = wishlist.map(item => {
-    const product = item.productId;
 
-    if (!product) return "";
+        wishlistList.innerHTML = wishlist.map((item, index) => {
+            const product = item.productId;
+            const image = product.product_image || product.image;
+            const name = product.product_name || product.product_title || "Product";
+            const category = product.Category || product.category || "Uncategorized";
+            const price = product.product_price ?? product.price;
+            const originalPrice = product.original_price;
+            const showOriginal = getNumericPrice(originalPrice) > getNumericPrice(price);
 
-    const image = product.product_image || product.image;
-    const name = product.product_name || product.product_title;
-    const category = product.Category || product.category;
-    const price = product.product_price ?? product.price;
-    const originalPrice = product.original_price;
+            return `
+                <div class="wishlist-card">
 
-    return `
-        <div class="wishlist-card">
+                    <div class="wishlist-image-wrapper">
 
-            <div class="wishlist-image-wrapper">
+                        <img src="${getImageUrl(image)}"
+                            alt="${name}"
+                            class="product-image"
+                            onclick="openProduct('${product._id}')">
 
-                <img src="${getImageUrl(image)}" alt="${name}">
+                        <button class="wishlist-heart active"
+                            type="button"
+                            onclick="removeWishlistItem('${item._id}')"
+                            title="Remove from wishlist"
+                            aria-label="Remove from wishlist">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
 
-                <button class="wishlist-heart active"
-                    onclick="removeWishlistItem('${item._id}')"
-                    title="Remove from wishlist">
-                    <i class="fa-solid fa-heart"></i>
-                </button>
+                    </div>
 
-            </div>
+                    <div class="wishlist-details">
 
-            <div class="wishlist-details">
+                        <p class="category">${category}</p>
 
-                <p class="category">${category || ""}</p>
+                        <h3 class="title" onclick="openProduct('${product._id}')">${name}</h3>
 
-                <h3>${name}</h3>
+                        <div class="price-row wishlist-price">
+                            <p class="price">${formatPrice(price)}</p>
+                            ${showOriginal ? `<p class="original-price">${formatPrice(originalPrice)}</p>` : ""}
+                        </div>
 
-                <div class="wishlist-price">
-                    <strong>₹${price}</strong>
-                    ${originalPrice ? `<del>₹${originalPrice}</del>` : ""}
+                        <div class="product-btn">
+                            <button class="cart" type="button" data-wishlist-cart="${index}">
+                                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                            </button>
+                            <button class="buy" type="button" data-wishlist-buy="${index}">
+                                <i class="fa-solid fa-basket-shopping"></i> Buy Now
+                            </button>
+                        </div>
+
+                    </div>
+
                 </div>
+            `;
+        }).join("");
 
-            </div>
+        wishlist.forEach((item, index) => {
+            const product = item.productId;
+            const cartBtn = wishlistList.querySelector(`[data-wishlist-cart="${index}"]`);
+            const buyBtn = wishlistList.querySelector(`[data-wishlist-buy="${index}"]`);
 
-        </div>
-    `;
-}).join("");
+            if (cartBtn) {
+                cartBtn.addEventListener("click", async () => {
+                    await addProductToCart({
+                        ...product,
+                        image: product.product_image || product.image,
+                        category: product.Category || product.category,
+                        product_title: product.product_name || product.product_title,
+                        price: product.product_price ?? product.price,
+                        quantity: 1
+                    });
+                });
+            }
+
+            if (buyBtn) {
+                buyBtn.addEventListener("click", () => {
+                    buyNow(product);
+                });
+            }
+        });
 
     } catch (error) {
         console.error("Wishlist loading error:", error);
 
         wishlistList.innerHTML = `
-            <p>Unable to load wishlist. Please try again.</p>
+            <div class="empty-wishlist">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <h3>Unable to load wishlist</h3>
+                <p>Please try again in a moment.</p>
+                <a href="Products.html">Browse Products</a>
+            </div>
         `;
     }
 }
@@ -2797,5 +2861,90 @@ async function removeWishlistItem(wishlistId) {
 
     } catch (error) {
         showValidation(error.message, "Error", "error");
+    }
+}
+//related 
+function displayRelatedProducts(currentProduct, allProducts) {
+
+    const container = document.getElementById("relatedProducts");
+
+    if (!container) return;
+
+    const relatedProducts = allProducts.filter(item =>
+        String(item._id) !== String(currentProduct._id) &&
+        item.category?.toLowerCase() === currentProduct.category?.toLowerCase()
+    ).slice(0, 4);
+
+    container.innerHTML = "";
+
+    relatedProducts.forEach(product => {
+
+        const card = document.createElement("div");
+        card.className = "dynamic-product";
+
+        card.innerHTML = `
+            <img src="${getImageUrl(product.image)}"
+                 alt="Product"
+                 class="product-image"
+                 style="cursor:pointer;">
+
+            <button class="product-wishlist" type="button" aria-label="Add to wishlist">
+                <i class="fa-regular fa-heart"></i>
+            </button>
+
+            <p class="category">${product.category || ""}</p>
+
+            <p class="title" style="cursor:pointer;">
+                ${product.product_title || ""}
+            </p>
+
+            <div class="price-row">
+                <p class="price">${formatPrice(product.price)}</p>
+                <p class="original-price">
+                    ${getNumericPrice(product.original_price) > getNumericPrice(product.price)
+                        ? formatPrice(product.original_price)
+                        : ""}
+                </p>
+            </div>
+
+            <div class="product-btn">
+                <button class="cart" type="button">
+                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                </button>
+
+                <button class="buy" type="button">
+                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+                </button>
+            </div>
+        `;
+
+        const openDetails = () => {
+            window.location.href = `./ProductDetails.html?id=${product._id}`;
+        };
+
+        card.querySelector(".product-image").onclick = openDetails;
+        card.querySelector(".title").onclick = openDetails;
+
+        card.querySelector(".cart").onclick = () => {
+            if (getQuantity(product) <= 0) return;
+
+            addProductToCart({
+                ...product,
+                quantity: 1
+            });
+        };
+
+        card.querySelector(".buy").onclick = () => {
+            if (getQuantity(product) <= 0) return;
+
+            window.location.href =
+                `./Purchase.html?id=${product._id}&quantity=1`;
+        };
+
+        container.appendChild(card);
+    });
+
+    if (relatedProducts.length === 0) {
+        container.innerHTML = "<p>No related products available.</p>";
     }
 }

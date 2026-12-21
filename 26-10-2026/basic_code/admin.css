@@ -4,20 +4,20 @@
 ========================================= */
 
 :root {
-    --admin-primary: #2563EB;
-    --admin-primary-dark: #1D4ED8;
-    --admin-background: #F1F5F9;
+    --admin-primary: #0D9488;
+    --admin-primary-dark: #0F766E;
+    --admin-background: #F8FAFC;
     --admin-surface: #FFFFFF;
-    --admin-sidebar: #111827;
-    --admin-sidebar-hover: #1F2937;
-    --admin-text: #1E293B;
+    --admin-sidebar: #0F172A;
+    --admin-sidebar-hover: #1E293B;
+    --admin-text: #0F172A;
     --admin-muted: #64748B;
     --admin-border: #E2E8F0;
     --admin-success: #16A34A;
     --admin-warning: #D97706;
     --admin-danger: #DC2626;
-    --admin-radius: 12px;
-    --admin-shadow: 0 3px 15px rgba(15, 23, 42, 0.06);
+    --admin-radius: 16px;
+    --admin-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
 }
 
 * {
@@ -67,15 +67,16 @@ input {
 ========================================= */
 
 .sidebar {
-    width: 245px;
-    min-width: 245px;
+    width: 250px;
+    min-width: 250px;
     min-height: 100vh;
     height: 100vh;
 
-    background: var(--admin-sidebar);
+    background: linear-gradient(180deg, #0F172A 0%, #111827 100%);
     color: white;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
 
-    padding: 25px 17px;
+    padding: 28px 18px;
     display: flex;
     flex-direction: column;
 
@@ -85,34 +86,40 @@ input {
 }
 
 .sidebar h2 {
-    font-size: 25px;
-    margin: 0 0 35px;
-    padding: 0 12px;
-    color: white;
-    letter-spacing: 0.5px;
+    font-size: 23px;
+    margin: 0 0 32px;
+    padding: 0 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #5EEAD4;
+    letter-spacing: 0.4px;
 }
 
 .sidebar-upper {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .sidebar-bottom {
     margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .sidebar p {
     margin: 0;
-    border-radius: 8px;
-    transition: 0.25s ease;
+    border-radius: 10px;
+    border-left: 3px solid transparent;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
 }
 
 .sidebar p:hover {
     background: var(--admin-sidebar-hover);
+    border-left-color: #14B8A6;
+    transform: translateX(2px);
 }
 
 .sidebar .link {
@@ -120,7 +127,7 @@ input {
     align-items: center;
     gap: 12px;
 
-    padding: 13px 12px;
+    padding: 12px 14px;
     color: #CBD5E1 !important;
     text-decoration: none;
 
@@ -132,15 +139,11 @@ input {
     width: 19px;
     font-size: 16px;
     text-align: center;
+    color: #5EEAD4;
 }
 
 .sidebar p:hover .link {
     color: white !important;
-}
-
-.sidebar p:has(.link[href*="Admin.html"]),
-.sidebar p:has(.link[href*="admin.html"]) {
-    background: var(--admin-sidebar-hover);
 }
 
 
@@ -157,14 +160,19 @@ input {
 
 .count .box {
     min-width: 0;
-    padding: 22px 18px;
+    padding: 22px 20px;
 
     background: var(--admin-surface);
     border: 1px solid var(--admin-border);
+    border-top: 4px solid var(--admin-primary);
     border-radius: var(--admin-radius);
 
     box-shadow: var(--admin-shadow);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.count .box:nth-child(2) {
+    border-top-color: #6366F1;
 }
 
 .count .box:hover {
@@ -417,8 +425,8 @@ input {
 
 #feedbackCount {
     display: inline-block;
-    padding: 8px 13px;
-    background: #DBEAFE;
+    padding: 8px 14px;
+    background: #CCFBF1;
     color: var(--admin-primary-dark);
     border-radius: 20px;
     font-size: 12px;
@@ -511,13 +519,14 @@ input {
 
 .admin .main-content .formdata {
     width: 100%;
-    max-width: 850px;
+    max-width: 540px;
     margin: 50px auto;
-    padding: 35px 30px;
+    padding: 38px 32px;
 
     background: var(--admin-surface);
     border: 1px solid var(--admin-border);
-    border-radius: 16px;
+    border-top: 4px solid var(--admin-primary);
+    border-radius: 18px;
 
     box-shadow: var(--admin-shadow);
     text-align: center;
@@ -535,7 +544,7 @@ input {
     height: 145px;
     object-fit: cover;
     border-radius: 50%;
-    border: 5px solid #DBEAFE;
+    border: 5px solid #CCFBF1;
     padding: 4px;
     background: white;
     margin: 10px auto 18px;
@@ -559,7 +568,7 @@ input {
     display: inline-block;
     padding: 8px 20px;
     border-radius: 20px;
-    background: #DBEAFE;
+    background: #CCFBF1;
     color: var(--admin-primary-dark);
     font-size: 13px;
     font-weight: 700;
@@ -722,24 +731,27 @@ input {
 .product-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 20px;
+    gap: 18px 22px;
 
     width: calc(100% - 40px);
-    max-width: 850px;
-    margin: 40px auto;
-    padding: 30px;
+    max-width: 860px;
+    margin: 30px auto;
+    padding: 34px;
 
     background: var(--admin-surface);
     border: 1px solid var(--admin-border);
+    border-top: 4px solid var(--admin-primary);
     border-radius: var(--admin-radius);
     box-shadow: var(--admin-shadow);
 }
 
 .product-form > p:first-child {
     grid-column: 1 / -1;
-    font-size: 23px;
-    font-weight: 700;
+    font-size: 24px;
+    font-weight: 750;
+    color: var(--admin-text);
     margin: 0 0 10px;
+    text-transform: capitalize;
 }
 
 .product-form > div {
@@ -752,24 +764,34 @@ input {
     margin-bottom: 7px;
     font-size: 14px;
     font-weight: 600;
+    color: var(--admin-text);
 }
 
 .product-form input:not([type="file"]) {
     width: 100%;
     height: 44px;
     padding: 10px 13px;
-    border: 1px solid var(--admin-border);
-    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #F8FAFC;
+    color: var(--admin-text);
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .product-form input:focus {
     border-color: var(--admin-primary);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 
 .product-form input[type="file"] {
     width: 100%;
     max-width: 100%;
+    padding: 8px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 10px;
+    background: #F8FAFC;
 }
 
 .product-form > div:last-child {
@@ -778,7 +800,18 @@ input {
 
 .product-form .form-submit {
     width: 100%;
-    height: 45px;
+    height: 46px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0D9488, #0F766E) !important;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.product-form .form-submit:hover {
+    background: linear-gradient(135deg, #0F766E, #115E59) !important;
 }
 
 .product-form br,
@@ -864,32 +897,35 @@ input {
 
 /* Available Products - Green */
 .count .box:has(#availableCount) {
-    background-color: #DCFCE7 !important;
-    border: 1px solid #86EFAC !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #BBF7D0 !important;
+    border-top: 4px solid #16A34A !important;
 }
 
-.count .box:has(#availableCount) p {
-    color: #166534 !important;
+.count .box:has(#availableCount) p:last-child {
+    color: #16A34A !important;
 }
 
 /* Out of Stock - Red */
 .count .box:has(#outOfStockCount) {
-    background-color: #FEE2E2 !important;
-    border: 1px solid #FCA5A5 !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #FECACA !important;
+    border-top: 4px solid #DC2626 !important;
 }
 
-.count .box:has(#outOfStockCount) p {
-    color: #991B1B !important;
+.count .box:has(#outOfStockCount) p:last-child {
+    color: #DC2626 !important;
 }
 
-/* Low Stock - Yellow */
+/* Low Stock - Amber */
 .count .box:has(#lowStockCount) {
-    background-color: #FEF3C7 !important;
-    border: 1px solid #FCD34D !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #FDE68A !important;
+    border-top: 4px solid #D97706 !important;
 }
 
-.count .box:has(#lowStockCount) p {
-    color: #92400E !important;
+.count .box:has(#lowStockCount) p:last-child {
+    color: #D97706 !important;
 }
 /* =========================================
    CENTER VALIDATION POPUP
@@ -990,10 +1026,11 @@ input {
 
 .admin-orders-section {
     background: #ffffff;
-    padding: 20px;
-    border-radius: 10px;
+    padding: 26px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
     margin-top: 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--admin-shadow);
 }
 
 .admin-orders-header {

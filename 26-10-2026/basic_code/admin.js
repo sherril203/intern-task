@@ -412,6 +412,7 @@ async function loadProduct() {
         const product = result.data || result.product || result;
 
         document.getElementById("product_title").value = product.product_title || "";
+        document.getElementById("description").value = product.description || "";
         document.getElementById("category").value = product.category || "";
         document.getElementById("price").value = product.price ?? "";
         document.getElementById("original_price").value = product.original_price ?? "";

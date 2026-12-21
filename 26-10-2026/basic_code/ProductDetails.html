@@ -12,7 +12,7 @@
     <title>Product Details - ProductWorld</title>
 </head>
 
-<body>
+<body class="pw-ui">
 
     <!-- NAVBAR -->
     <nav class="navbar">
@@ -103,8 +103,14 @@
         <!-- PRODUCT INFORMATION -->
         <div class="detail-info">
 
-            <h2 id="detailTitle"></h2>
+           <div class="detail-title-row">
+    <h2 id="detailTitle"></h2>
 
+    <button type="button" id="detailWishlist" class="wishlist-btn" >
+        <i class="fa-regular fa-heart"></i>
+    </button>
+</div>
+<p id="description"></p>
             <p id="detailCategory"></p>
 
             <!-- ORIGINAL PRICE -->
@@ -146,16 +152,49 @@
            <button class="buy" id="detailBuy" type="button">
     <i class="fa-solid fa-basket-shopping"></i> Buy Now
 </button>
- <button type="button" id="detailWishlist" class="wishlist-btn">
-        <i class="fa-regular fa-heart"></i>
-        Wishlist
-    </button>
 
             </div>
 
         </div>
 
     </div>
+<!-- RELATED PRODUCTS -->
+<section class="related-products-section">
+
+    <h2>Related Products</h2>
+
+    <div class="related-products-container" id="relatedProducts">
+
+        <div class="dynamic-product">
+            <img src="" alt="Product" class="product-image" style="cursor:pointer;">
+
+            <button class="product-wishlist" type="button" aria-label="Add to wishlist">
+                <i class="fa-regular fa-heart"></i>
+            </button>
+
+            <p class="category"></p>
+
+            <p class="title" style="cursor:pointer;"></p>
+
+            <div class="price-row">
+                <p class="price"></p>
+                <p class="original-price"></p>
+            </div>
+
+            <div class="product-btn">
+                <button class="cart" type="button">
+                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                </button>
+
+                <button class="buy" type="button">
+                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+</section>
 
 <!-- VALIDATION POPUP -->
 <div class="validation-popup" id="validationPopup">

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const ProductSchema = new mongoose.Schema({
     image: { type: String },
+    description:{type:String},
     category: { type: String },
     product_title: { type: String },
     price: { type: String },
