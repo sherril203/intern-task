@@ -42,6 +42,9 @@ console.log("Data before saving:", data);
 
         const saved = await ProductModel.create(data);
 
+console.log("Saved Product:", saved);
+console.log("Saved Description:", saved.description);
+
         return res.status(201).json({
             message: "Product data added",
             data: saved

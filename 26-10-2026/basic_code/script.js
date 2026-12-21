@@ -107,6 +107,11 @@ async function getAllProducts() {
         throw new Error("Products response is not an array.");
     }
 
+    console.table(products.map(product => ({
+        title: product.product_title,
+        description: product.description
+    })));
+
     return products;
 }
 
@@ -346,7 +351,7 @@ async function initializeDetailWishlist(product) {
                 wishlistButton.classList.remove("active");
 
                 wishlistButton.innerHTML =
-                    '<i class="fa-regular fa-heart"></i> Wishlist';
+                    '<i class="fa-regular fa-heart"></i> ';
 
                 delete wishlistButton.dataset.wishlistId;
 
