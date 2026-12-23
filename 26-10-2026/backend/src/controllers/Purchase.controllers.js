@@ -126,9 +126,6 @@ const postPurchaseData = async (req, res) => {
         }
     }
 };
-
-
-
 // Get all purchase details
 const getPurchaseData = async (req, res) => {
     try {
