@@ -4321,3 +4321,15 @@ body.pw-ui .footer {
     font-weight: 600;
     color: #334155;
 }
+.description-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 20px 0 8px;
+}
+
+#description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #64748b;
+}

@@ -149,7 +149,26 @@
 
         <h3 class="purchase-section-title">Your Cart Products</h3>
 
-        <div id="cartPurchaseProducts"></div>
+      <div id="cartPurchaseProducts">
+    <p id="cartPurchaseLoading" hidden>Loading cart products...</p>
+    <p id="cartPurchaseEmpty" hidden>Your cart is empty!</p>
+    <p id="cartPurchaseError" hidden></p>
+</div>
+
+<template id="cartPurchaseProductTemplate">
+    <div class="cart-purchase-item">
+        <img class="cart-purchase-image" alt="Product">
+
+        <div>
+            <h4 class="cart-purchase-title"></h4>
+            <p class="cart-purchase-category"></p>
+            <p class="cart-purchase-brand"></p>
+            <p class="cart-purchase-quantity"></p>
+            <p class="cart-purchase-price"></p>
+            <strong class="cart-purchase-subtotal"></strong>
+        </div>
+    </div>
+</template>
 
         <div class="purchase-field">
             <label>Total Amount</label>

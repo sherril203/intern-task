@@ -1,91 +1,29 @@
-const { PurchaseModel } = require('../models/Purchase.model');
-const mongoose = require("mongoose");
+const ContactModel = require('../model/contact.model');
+const { sendmailer } = require('../utils/nodemailer');
 
-const postPurchaseData = async (req, res) => {
+const postContact = async (req, res) => {
     try {
-        const {
-            customer_name,
-            email,
-            phone_no,
-            address,
-            mode_of_payment
-        } = req.body;
+        const data = req.body;
 
-        // Single purchase OR multiple purchase
-        const products = Array.isArray(req.body.products)
-            ? req.body.products
-            : [req.body];
+        // Save contact details in MongoDB
+        const savedData = new ContactModel(data);
+        await savedData.save();
 
-        if (!products.length) {
-            return res.status(400).json({
-                message: "No products found."
-            });
-        }
-
-        // Debug received data
-        console.log(
-            "Received Purchase Body:",
-            JSON.stringify(req.body, null, 2)
+        // Send feedback email to admin
+        await sendmailer(
+            process.env.Mail,
+            "New Contact Feedback",
+            data
         );
 
-        console.log(
-            "Received Products:",
-            JSON.stringify(products, null, 2)
-        );
-
-        // Validate quantity
-        for (const product of products) {
-            const quantity = Number(
-                product.Quantity ?? product.quantity
-            );
-
-            console.log("Product Name:", product.product_name);
-            console.log("Received Quantity:", quantity);
-
-            if (!Number.isInteger(quantity) || quantity < 1) {
-                return res.status(400).json({
-                    message: "Please enter a valid quantity",
-                    product: product.product_name,
-                    receivedQuantity: product.Quantity ?? product.quantity
-                });
-            }
-
-            product.Quantity = quantity;
-        }
-
-        // One order ID for all products
-        const orderId = crypto.randomUUID();
-
-        const purchaseItems = products.map(product => ({
-            userId: req.user.id,
-            orderId,
-            product_image: product.product_image || "",
-            product_name: product.product_name || "",
-            Category: product.Category || "",
-            Brand: product.Brand || "",
-            Quantity: Number(product.Quantity),
-            price: Number(product.price),
-            customer_name,
-            email,
-            phone_no,
-            address,
-            mode_of_payment,
-            status: "Purchased"
-        }));
-
-        const savedOrders = await PurchaseModel.insertMany(purchaseItems);
-
-        return res.status(201).json({
-            message: "Purchase successful!",
-            orderId,
-            data: savedOrders
+        return res.status(201).send({
+            message: "Contact submitted successfully"
         });
 
-    } catch (error) {
-        console.error("Purchase Error:", error);
-
-        return res.status(500).json({
-            message: error.message || "Purchase failed."
+    } catch (err) {
+        console.log(err);
+        return res.status(500).send({
+            message: "Contact submission failed"
         });
     }
 };

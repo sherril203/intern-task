@@ -110,6 +110,7 @@
         <i class="fa-regular fa-heart"></i>
     </button>
 </div>
+<h3 class="description-title">Product Description</h3>
 <p id="description"></p>
             <p id="detailCategory"></p>
 
@@ -159,16 +160,31 @@
 
     </div>
 <!-- RELATED PRODUCTS -->
+<!-- RELATED PRODUCTS -->
 <section class="related-products-section">
 
     <h2>Related Products</h2>
 
+    <p id="relatedProductsEmpty" hidden>
+        No related products found.
+    </p>
+
     <div class="related-products-container" id="relatedProducts">
+    </div>
+
+    <!-- RELATED PRODUCT TEMPLATE -->
+    <template id="relatedProductTemplate">
 
         <div class="dynamic-product">
-            <img src="" alt="Product" class="product-image" style="cursor:pointer;">
 
-            <button class="product-wishlist" type="button" aria-label="Add to wishlist">
+            <img
+                src=""
+                alt="Product"
+                class="product-image"
+                style="cursor:pointer;"
+            >
+
+            <button class="product-wishlist" type="button">
                 <i class="fa-regular fa-heart"></i>
             </button>
 
@@ -182,17 +198,22 @@
             </div>
 
             <div class="product-btn">
+
                 <button class="cart" type="button">
-                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Add to Cart
                 </button>
 
                 <button class="buy" type="button">
-                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    Buy Now
                 </button>
+
             </div>
+
         </div>
 
-    </div>
+    </template>
 
 </section>
 

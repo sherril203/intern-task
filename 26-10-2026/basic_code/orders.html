@@ -99,15 +99,67 @@
     </div>
 
     <!-- ORDERS SECTION -->
-    <div class="orders-container">
+ <!-- ORDERS SECTION -->
+<div class="orders-container">
 
-        <h2>Your Orders</h2>
+    <h2>Your Orders</h2>
 
-        <div id="ordersList">
-            <p>Loading your orders...</p>
+    <div id="ordersList">
+
+        <p id="ordersLoading" hidden>Loading your orders...</p>
+        <p id="ordersLoginMessage" hidden>Please login to view your orders.</p>
+        <h3 id="ordersEmptyMessage" hidden>No orders found!</h3>
+        <p id="ordersErrorMessage" hidden></p>
+
+    </div>
+
+</div>
+
+<!-- ORDER CARD TEMPLATE -->
+<template id="orderCardTemplate">
+
+    <div class="order-card">
+
+        <div class="order-heading">
+            <h3 class="order-number" style="color:black"></h3>
+            <span class="order-status"></span>
+        </div>
+
+        <div class="order-products"></div>
+
+        <div>
+            <button class="cancel-order-btn" type="button">
+                Cancel Order
+            </button>
+        </div>
+
+        <div class="order-footer">
+            <h3 class="order-total"></h3>
         </div>
 
     </div>
+
+</template>
+
+<!-- ORDER PRODUCT TEMPLATE -->
+<template id="orderProductTemplate">
+
+    <div class="order-product">
+
+        <img src="" alt="Product">
+
+        <div class="product-info">
+            <h3 class="order-product-name"></h3>
+            <p class="order-product-category"></p>
+            <p class="order-product-brand"></p>
+            <p class="order-product-quantity"></p>
+            <p class="order-product-price"></p>
+            <p class="order-product-payment"></p>
+        </div>
+
+    </div>
+
+</template>
 
     <!-- FOOTER -->
     <div class="footer">

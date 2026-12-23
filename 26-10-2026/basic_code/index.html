@@ -193,7 +193,21 @@
         </button>
     </div>
 
-    <div id="sideCartProducts"></div>
+    <div id="sideCartProducts">
+
+    <p id="sideCartLoginMessage" hidden>
+        Please login to view your cart.
+    </p>
+
+    <p id="sideCartEmptyMessage" hidden>
+        Your cart is empty!
+    </p>
+
+    <p id="sideCartErrorMessage" hidden>
+        Unable to load cart.
+    </p>
+
+</div>
 
     <template id="sideCartProductTemplate">
         <div class="side-cart-product">
@@ -232,8 +246,6 @@
         Go to Cart
     </button>
 </aside>
-</aside>
-
 <!-- Common Center Popup -->
 <div class="validation-overlay" id="validationPopup">
     <div class="validation-modal">

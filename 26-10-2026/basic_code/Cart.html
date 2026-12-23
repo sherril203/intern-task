@@ -105,7 +105,23 @@
 <div class="pw-cart-layout">
 
     <!-- Cart Products -->
-    <div id="productList" class="pw-cart-products"></div>
+    <div id="productList" class="pw-cart-products">
+
+    <p id="cartLoading" hidden>Loading cart...</p>
+
+    <p id="cartLoginMessage" hidden>
+        Please login to view your cart.
+    </p>
+
+    <p id="cartEmptyMessage" hidden>
+        Your cart is empty!
+    </p>
+
+    <p id="cartErrorMessage" hidden>
+        Unable to load cart.
+    </p>
+
+</div>
 
     <!-- Cart Template -->
     <template id="cartTemplate">
@@ -179,11 +195,23 @@
 
             <h3>Recently Cart</h3>
 
-            <div id="removedProducts">
-                <p class="empty-removed">
-                    No recently removed products
-                </p>
-            </div>
+          <div id="removedProducts">
+    <p id="removedEmptyMessage" hidden>
+        No recently removed products
+    </p>
+</div>
+
+<template id="removedProductTemplate">
+    <div class="removed-item">
+        <img class="removed-image" alt="Product">
+
+        <div>
+            <h4 class="removed-title"></h4>
+            <p class="removed-description"></p>
+            <p class="removed-price"></p>
+        </div>
+    </div>
+</template>
 
         </div>
 

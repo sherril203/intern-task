@@ -189,7 +189,13 @@
             <!-- PRODUCT COUNT -->
             <p id="productResultCount"></p>
 
+<p id="productLoading" hidden>Loading products...</p>
 
+<p id="productError" hidden>
+    Unable to load products. Please try again.
+</p>
+
+<p id="productEmpty" hidden>No products found.</p>
             <!-- PRODUCTS -->
             <div id="productList"></div>
 
@@ -238,7 +244,21 @@
                 </button>
             </div>
 
-            <div id="sideCartProducts"></div>
+            <div id="sideCartProducts">
+
+    <p id="sideCartLoginMessage" hidden>
+        Please login to view your cart.
+    </p>
+
+    <p id="sideCartEmptyMessage" hidden>
+        Your cart is empty!
+    </p>
+
+    <p id="sideCartErrorMessage" hidden>
+        Unable to load cart.
+    </p>
+
+</div>
 
             <template id="sideCartProductTemplate">
                 <div class="side-cart-product">

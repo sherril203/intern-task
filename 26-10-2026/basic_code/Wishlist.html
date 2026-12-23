@@ -106,9 +106,76 @@
             <span id="wishlistCount">0 Items</span>
         </div>
 
-        <div id="wishlistList">
-            <p class="wishlist-status">Loading your wishlist...</p>
+       <div id="wishlistList">
+
+    <p id="wishlistLoading" class="wishlist-status" hidden>
+        Loading your wishlist...
+    </p>
+
+    <div id="wishlistLoginMessage" class="empty-wishlist" hidden>
+        <i class="fa-regular fa-heart"></i>
+        <h3>Please login to view your wishlist</h3>
+        <p>Sign in to see and manage your saved products.</p>
+        <a href="login.html">Go to Login</a>
+    </div>
+
+    <div id="wishlistEmptyMessage" class="empty-wishlist" hidden>
+        <i class="fa-regular fa-heart"></i>
+        <h3>Your wishlist is empty</h3>
+        <p>Add your favourite products to see them here.</p>
+        <a href="Products.html">Explore Products</a>
+    </div>
+
+    <div id="wishlistErrorMessage" class="empty-wishlist" hidden>
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <h3>Unable to load wishlist</h3>
+        <p>Please try again in a moment.</p>
+        <a href="Products.html">Browse Products</a>
+    </div>
+
+</div>
+
+<!-- WISHLIST PRODUCT TEMPLATE -->
+<template id="wishlistProductTemplate">
+    <div class="wishlist-card">
+
+        <div class="wishlist-image-wrapper">
+
+            <img src="" alt="Product" class="product-image">
+
+            <button class="wishlist-heart active"
+                type="button"
+                title="Remove from wishlist"
+                aria-label="Remove from wishlist">
+                <i class="fa-solid fa-heart"></i>
+            </button>
+
         </div>
+
+        <div class="wishlist-details">
+
+            <p class="category"></p>
+            <h3 class="title"></h3>
+
+            <div class="price-row wishlist-price">
+                <p class="price"></p>
+                <p class="original-price"></p>
+            </div>
+
+            <div class="product-btn">
+                <button class="cart" type="button">
+                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                </button>
+
+                <button class="buy" type="button">
+                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</template>
 
     </div>
 

@@ -227,16 +227,19 @@ async function addToWishlist(productId) {
 function updateProductWishlistButton(button, wishlistItem) {
     if (!button) return;
 
+    const icon = button.querySelector("i");
+    if (!icon) return;
+
     if (wishlistItem) {
         button.classList.add("active");
         button.dataset.wishlistId = wishlistItem._id;
-        button.innerHTML = '<i class="fa-solid fa-heart"></i>';
+        icon.className = "fa-solid fa-heart";
         button.setAttribute("aria-label", "Remove from wishlist");
         button.setAttribute("title", "Remove from wishlist");
     } else {
         button.classList.remove("active");
         delete button.dataset.wishlistId;
-        button.innerHTML = '<i class="fa-regular fa-heart"></i>';
+        icon.className = "fa-regular fa-heart";
         button.setAttribute("aria-label", "Add to wishlist");
         button.setAttribute("title", "Add to wishlist");
     }
@@ -317,11 +320,13 @@ async function initializeDetailWishlist(product) {
     wishlistButton.disabled = false;
 
     // Default state
-    wishlistButton.classList.remove("active");
-    wishlistButton.innerHTML =
-        '<i class="fa-regular fa-heart"></i>';
+   wishlistButton.classList.remove("active");
 
-    delete wishlistButton.dataset.wishlistId;
+const wishlistIcon = wishlistButton.querySelector("i");
+
+if (wishlistIcon) {
+    wishlistIcon.className = "fa-regular fa-heart";
+}
 
     // Attach click handler FIRST
     wishlistButton.onclick = async () => {
@@ -348,13 +353,12 @@ async function initializeDetailWishlist(product) {
 
                 await removeFromWishlist(wishlistId);
 
-                wishlistButton.classList.remove("active");
+         wishlistButton.classList.remove("active");
+if (wishlistIcon) {
+    wishlistIcon.className = "fa-regular fa-heart";
+}
 
-                wishlistButton.innerHTML =
-                    '<i class="fa-regular fa-heart"></i> ';
-
-                delete wishlistButton.dataset.wishlistId;
-
+delete wishlistButton.dataset.wishlistId;
                 showValidation(
                     "Product removed from wishlist.",
                     "Wishlist Updated",
@@ -415,12 +419,11 @@ async function initializeDetailWishlist(product) {
 
         if (existingItem) {
 
-            wishlistButton.classList.add("active");
-
-            wishlistButton.innerHTML =
-                '<i class="fa-solid fa-heart"></i> Wishlisted';
-
-            wishlistButton.dataset.wishlistId = existingItem._id;
+           wishlistButton.classList.add("active");
+if (wishlistIcon) {
+    wishlistIcon.className = "fa-solid fa-heart";
+}
+wishlistButton.dataset.wishlistId = existingItem._id;
         }
 
     } catch (error) {
@@ -538,17 +541,24 @@ if (checkoutButton) {
 // ============================================================
 
 async function loadProducts(mode = "all") {
+
     const productList = document.getElementById("productList");
     const template = document.getElementById("productTemplate");
 
+    const loading = document.getElementById("productLoading");
+    const errorMessage = document.getElementById("productError");
+
     if (!productList || !template) return;
 
-    productList.innerHTML = "<p>Loading products...</p>";
+    if (loading) loading.hidden = false;
+    if (errorMessage) errorMessage.hidden = true;
+
+    productList.replaceChildren();
 
     try {
+
         allProducts = await getAllProducts();
 
-        // Load wishlist before displaying products
         await loadWishlistState();
 
         displayedProducts = mode === "home"
@@ -558,44 +568,63 @@ async function loadProducts(mode = "all") {
         displayProducts(displayedProducts);
 
     } catch (error) {
+
         console.error("Product loading error:", error);
 
-        productList.innerHTML =
-            "<p>Unable to load products. Please try again.</p>";
+        if (loading) loading.hidden = true;
+
+        if (errorMessage) {
+            errorMessage.hidden = false;
+            errorMessage.textContent =
+                "Unable to load products. Please try again.";
+        }
+
+    } finally {
+
+        if (loading) loading.hidden = true;
+
     }
 }
 
+
 function displayProducts(products) {
+
     const productList = document.getElementById("productList");
     const template = document.getElementById("productTemplate");
+
     const resultCount = document.getElementById("productResultCount");
+    const emptyMessage = document.getElementById("productEmpty");
 
     if (!productList || !template) return;
 
-    productList.innerHTML = "";
+    productList.replaceChildren();
 
     if (resultCount) {
         resultCount.textContent = `${products.length} Products Found`;
     }
 
-    if (!products.length) {
-        productList.innerHTML = "<p>No products found.</p>";
-        return;
+    if (emptyMessage) {
+        emptyMessage.hidden = products.length > 0;
     }
 
     products.forEach(item => {
-        const fragment = template.content.cloneNode(true);
-        const productElement = fragment.querySelector(".dynamic-product");
 
-        // Wishlist button
-        const wishlistButton = fragment.querySelector(".product-wishlist");
+        const fragment = template.content.cloneNode(true);
+
+        const productElement =
+            fragment.querySelector(".dynamic-product");
+
+        const wishlistButton =
+            fragment.querySelector(".product-wishlist");
 
         if (productElement) {
+
             productElement.dataset.category = Array.isArray(item.category)
                 ? item.category.join(",")
                 : item.category || "";
 
             productElement.dataset.brand = item.brand || "";
+
         }
 
         const image = fragment.querySelector(".product-image");
@@ -603,17 +632,23 @@ function displayProducts(products) {
         const title = fragment.querySelector(".title");
         const price = fragment.querySelector(".price");
         const originalPrice = fragment.querySelector(".original-price");
+
         const cartButton = fragment.querySelector(".cart");
         const buyButton = fragment.querySelector(".buy");
 
         if (image) {
+
             image.src = getImageUrl(item.image);
             image.alt = item.product_title || "Product";
-            image.style.cursor = "pointer";
-            image.addEventListener("click", () => openProduct(item._id));
+
+            image.addEventListener("click", () => {
+                openProduct(item._id);
+            });
+
             image.onerror = function () {
                 this.style.display = "none";
             };
+
         }
 
         if (category) {
@@ -621,9 +656,13 @@ function displayProducts(products) {
         }
 
         if (title) {
+
             title.textContent = item.product_title || "No title";
-            title.style.cursor = "pointer";
-            title.addEventListener("click", () => openProduct(item._id));
+
+            title.addEventListener("click", () => {
+                openProduct(item._id);
+            });
+
         }
 
         if (price) {
@@ -631,6 +670,7 @@ function displayProducts(products) {
         }
 
         if (originalPrice) {
+
             const original = getNumericPrice(item.original_price);
             const current = getNumericPrice(item.price);
 
@@ -641,15 +681,20 @@ function displayProducts(products) {
                 originalPrice.textContent = "";
                 originalPrice.style.display = "none";
             }
+
         }
 
         if (cartButton) {
+
             cartButton.onclick = async () => {
+
                 await addProductToCart({
                     ...item,
                     quantity: 1
                 });
+
             };
+
         }
 
         if (buyButton) {
@@ -658,8 +703,8 @@ function displayProducts(products) {
             };
         }
 
-        // Wishlist heart button
         if (wishlistButton) {
+
             const savedItem = wishlistItems.find(saved =>
                 getWishlistProductId(saved) === String(item._id)
             );
@@ -670,17 +715,20 @@ function displayProducts(products) {
             );
 
             wishlistButton.addEventListener("click", event => {
+
                 event.preventDefault();
                 event.stopPropagation();
 
                 toggleProductWishlist(item, wishlistButton);
+
             });
+
         }
 
         productList.appendChild(fragment);
+
     });
 }
-
 
 // ============================================================
 // TOP FILTERS + SIDEBAR SEARCH/FILTERS
@@ -889,57 +937,72 @@ function updateCartSummary(products) {
 }
 
 async function loadCart() {
-        const productList = document.getElementById("productList");
+
+    const productList = document.getElementById("productList");
     const template = document.getElementById("cartTemplate");
 
-    console.log("Product List:", productList);
-    console.log("Cart Template:", template);
-    console.log("Token:", !!localStorage.getItem("token"));
+    const loading = document.getElementById("cartLoading");
+    const loginMessage = document.getElementById("cartLoginMessage");
+    const emptyMessage = document.getElementById("cartEmptyMessage");
+    const errorMessage = document.getElementById("cartErrorMessage");
 
-    if (!productList || !template) {
-        console.error("Cart HTML elements not found!");
-        return;
-    }
+    if (!productList || !template) return;
+
+    const showMessage = (element) => {
+
+        [loading, loginMessage, emptyMessage, errorMessage].forEach(item => {
+            if (item) item.hidden = true;
+        });
+
+        if (element) element.hidden = false;
+    };
+
+    // Remove previously displayed cart items
+    productList.querySelectorAll(".pw-cart-item").forEach(item => {
+        item.remove();
+    });
+
     if (!localStorage.getItem("token")) {
-        productList.innerHTML = "<p>Please login to view your cart.</p>";
+        showMessage(loginMessage);
         updateCartSummary([]);
         return;
     }
 
-    productList.innerHTML = "<p>Loading cart...</p>";
+    showMessage(loading);
 
     try {
+
         const products = await getCartProducts();
 
-        productList.innerHTML = "";
         updateCartSummary(products);
 
         if (!products.length) {
-            productList.innerHTML = "<p>Your cart is empty!</p>";
+            showMessage(emptyMessage);
             return;
         }
 
+        showMessage(null);
+
         products.forEach(item => {
+
             const fragment = template.content.cloneNode(true);
 
-         const image = fragment.querySelector(".pw-cart-item-image");
+            const image = fragment.querySelector(".pw-cart-item-image");
             const category = fragment.querySelector(".pw-cart-item-category");
             const title = fragment.querySelector(".pw-cart-item-title");
             const price = fragment.querySelector(".pw-cart-item-price");
 
             const quantityText = fragment.querySelector(".pw-cart-quantity-value");
-       const minusButton = fragment.querySelector(".pw-cart-quantity-minus");
-const plusButton = fragment.querySelector(".pw-cart-quantity-plus");
-
+            const minusButton = fragment.querySelector(".pw-cart-quantity-minus");
+            const plusButton = fragment.querySelector(".pw-cart-quantity-plus");
             const removeButton = fragment.querySelector(".pw-cart-remove");
-            const buyButton = fragment.querySelector(".pw-cart-buy");
 
             const quantity = getCartQuantity(item);
 
-            // Product details
             if (image) {
                 image.src = getImageUrl(item.image);
                 image.alt = item.product_title || "Product";
+
                 image.onerror = function () {
                     this.style.display = "none";
                 };
@@ -953,93 +1016,97 @@ const plusButton = fragment.querySelector(".pw-cart-quantity-plus");
                 title.textContent = item.product_title || "Product";
             }
 
-           if (price) {
-    price.textContent = formatPrice(
-        getNumericPrice(item.price) * quantity
-    );
-}
+            if (price) {
+                price.textContent = formatPrice(
+                    getNumericPrice(item.price) * quantity
+                );
+            }
 
             if (quantityText) {
                 quantityText.textContent = quantity;
             }
 
+            let currentQuantity = quantity;
 
-let currentQuantity = quantity;
+            // Minus quantity
+            if (minusButton) {
 
-// Minus quantity
-if (minusButton) {
-    minusButton.disabled = currentQuantity <= 1;
+                minusButton.disabled = currentQuantity <= 1;
 
-    minusButton.addEventListener("click", async () => {
-        if (currentQuantity <= 1) return;
+                minusButton.addEventListener("click", async () => {
 
-        const newQuantity = currentQuantity - 1;
+                    if (currentQuantity <= 1) return;
 
-        minusButton.disabled = true;
-        plusButton.disabled = true;
+                    const newQuantity = currentQuantity - 1;
 
-        try {
-            await updateCartQuantity(item._id, newQuantity);
+                    minusButton.disabled = true;
+                    plusButton.disabled = true;
 
-            // Update frontend only - no reload
-            currentQuantity = newQuantity;
-            item.quantity = newQuantity;
+                    try {
 
-            quantityText.textContent = currentQuantity;
-            minusButton.disabled = currentQuantity <= 1;
+                        await updateCartQuantity(item._id, newQuantity);
 
-            if (price) {
-                price.textContent = formatPrice(
-                    getNumericPrice(item.price) * currentQuantity
-                );
+                        currentQuantity = newQuantity;
+                        item.quantity = newQuantity;
+
+                        quantityText.textContent = currentQuantity;
+
+                        price.textContent = formatPrice(
+                            getNumericPrice(item.price) * currentQuantity
+                        );
+
+                        updateCartSummary(products);
+
+                    } catch (error) {
+                        alert(error.message);
+
+                    } finally {
+
+                        plusButton.disabled = false;
+                        minusButton.disabled = currentQuantity <= 1;
+
+                    }
+
+                });
             }
 
-            updateCartSummary(products);
+            // Plus quantity
+            if (plusButton) {
 
-        } catch (error) {
-            alert(error.message);
-        } finally {
-            plusButton.disabled = false;
-            minusButton.disabled = currentQuantity <= 1;
-        }
-    });
-}
+                plusButton.addEventListener("click", async () => {
 
-// Plus quantity
-if (plusButton) {
-    plusButton.addEventListener("click", async () => {
-        const newQuantity = currentQuantity + 1;
+                    const newQuantity = currentQuantity + 1;
 
-        minusButton.disabled = true;
-        plusButton.disabled = true;
+                    minusButton.disabled = true;
+                    plusButton.disabled = true;
 
-        try {
-            await updateCartQuantity(item._id, newQuantity);
+                    try {
 
-            // Update frontend only - no reload
-            currentQuantity = newQuantity;
-            item.quantity = newQuantity;
+                        await updateCartQuantity(item._id, newQuantity);
 
-            quantityText.textContent = currentQuantity;
-            minusButton.disabled = currentQuantity <= 1;
+                        currentQuantity = newQuantity;
+                        item.quantity = newQuantity;
 
-            if (price) {
-                price.textContent = formatPrice(
-                    getNumericPrice(item.price) * currentQuantity
-                );
+                        quantityText.textContent = currentQuantity;
+
+                        price.textContent = formatPrice(
+                            getNumericPrice(item.price) * currentQuantity
+                        );
+
+                        updateCartSummary(products);
+
+                    } catch (error) {
+                        alert(error.message);
+
+                    } finally {
+
+                        plusButton.disabled = false;
+                        minusButton.disabled = currentQuantity <= 1;
+
+                    }
+
+                });
             }
-
-            updateCartSummary(products);
-
-        } catch (error) {
-            alert(error.message);
-        } finally {
-            plusButton.disabled = false;
-            minusButton.disabled = currentQuantity <= 1;
-        }
-    });
-}
-
 
             // Remove product
             if (removeButton) {
@@ -1048,27 +1115,22 @@ if (plusButton) {
                 });
             }
 
-            // Buy Now
-            if (buyButton) {
-                buyButton.addEventListener("click", () => {
-                    const params = new URLSearchParams({
-                        id: item.productId || item.product_id || item._id,
-                        quantity: quantity
-                    });
-
-                    window.location.href =
-                        `./Purchase.html?${params.toString()}`;
-                });
-            }
-
             productList.appendChild(fragment);
+
         });
 
         await updateVisibleCartCount();
 
     } catch (error) {
+
         console.error("Cart loading error:", error);
-        productList.innerHTML = `<p>${error.message}</p>`;
+
+        showMessage(errorMessage);
+
+        if (errorMessage) {
+            errorMessage.textContent = error.message;
+        }
+
     }
 }
 
@@ -1165,88 +1227,152 @@ async function checkout() {
 // ============================================================
 
 async function updateSideCart() {
+
     const aside = document.getElementById("cartAside");
     const container = document.getElementById("sideCartProducts");
     const template = document.getElementById("sideCartProductTemplate");
+
     const itemsText = document.getElementById("sideCartItems");
     const totalText = document.getElementById("sideCartTotal");
     const cartCount = document.getElementById("cartCount");
 
+    const loginMessage = document.getElementById("sideCartLoginMessage");
+    const emptyMessage = document.getElementById("sideCartEmptyMessage");
+    const errorMessage = document.getElementById("sideCartErrorMessage");
+
     if (!aside || !container || !template || !itemsText || !totalText) return;
 
+    const showMessage = (element) => {
+
+        [loginMessage, emptyMessage, errorMessage].forEach(item => {
+            if (item) item.hidden = true;
+        });
+
+        if (element) element.hidden = false;
+    };
+
+    // Remove previously displayed products
+    container.querySelectorAll(".side-cart-product").forEach(item => {
+        item.remove();
+    });
+
     if (!localStorage.getItem("token")) {
-        container.innerHTML = "<p>Please login to view your cart.</p>";
+
+        showMessage(loginMessage);
+
         itemsText.textContent = "0 items in your cart";
         totalText.textContent = formatPrice(0);
+
         if (cartCount) cartCount.textContent = "0";
+
         return;
     }
 
     try {
+
         const products = await getCartProducts();
-        container.innerHTML = "";
 
         let subtotal = 0;
         let totalItems = 0;
 
         if (!products.length) {
-            container.innerHTML = "<p>Your cart is empty!</p>";
+            showMessage(emptyMessage);
+        } else {
+            showMessage(null);
         }
 
         products.forEach(item => {
+
             const quantity = getCartQuantity(item);
-            const itemTotal = getNumericPrice(item.price) * quantity;
+
+            const itemTotal =
+                getNumericPrice(item.price) * quantity;
 
             subtotal += itemTotal;
             totalItems += quantity;
 
             const fragment = template.content.cloneNode(true);
+
             const image = fragment.querySelector(".side-product-image");
             const name = fragment.querySelector(".side-product-name");
             const price = fragment.querySelector(".side-product-price");
-            const quantityText = fragment.querySelector(".side-product-quantity");
-            const minusButton = fragment.querySelector(".quantity-minus");
-            const plusButton = fragment.querySelector(".quantity-plus");
-            const deleteButton = fragment.querySelector(".side-cart-delete");
+
+            const quantityText =
+                fragment.querySelector(".side-product-quantity");
+
+            const minusButton =
+                fragment.querySelector(".quantity-minus");
+
+            const plusButton =
+                fragment.querySelector(".quantity-plus");
+
+            const deleteButton =
+                fragment.querySelector(".side-cart-delete");
 
             if (image) {
                 image.src = getImageUrl(item.image);
                 image.alt = item.product_title || "Product";
             }
-            if (name) name.textContent = item.product_title || "Product";
-            if (price) price.textContent = formatPrice(itemTotal);
-            if (quantityText) quantityText.textContent = quantity;
-if (minusButton) {
-    minusButton.disabled = quantity <= 1;
 
-    minusButton.addEventListener("click", async () => {
-        if (quantity > 1) {
-            await updateCartQuantity(item._id, quantity - 1);
-            await refreshCartViews();
-        }
-    });
-}
+            if (name) {
+                name.textContent = item.product_title || "Product";
+            }
 
-if (plusButton) {
-    plusButton.addEventListener("click", async () => {
-        await updateCartQuantity(item._id, quantity + 1);
-        await refreshCartViews();
-    });
-}
+            if (price) {
+                price.textContent = formatPrice(itemTotal);
+            }
+
+            if (quantityText) {
+                quantityText.textContent = quantity;
+            }
+
+            if (minusButton) {
+
+                minusButton.disabled = quantity <= 1;
+
+                minusButton.addEventListener("click", async () => {
+
+                    if (quantity > 1) {
+                        await updateCartQuantity(item._id, quantity - 1);
+                        await refreshCartViews();
+                    }
+
+                });
+            }
+
+            if (plusButton) {
+
+                plusButton.addEventListener("click", async () => {
+
+                    await updateCartQuantity(item._id, quantity + 1);
+                    await refreshCartViews();
+
+                });
+            }
 
             if (deleteButton) {
-                deleteButton.addEventListener("click", () => removeCartProduct(item));
+                deleteButton.addEventListener("click", () => {
+                    removeCartProduct(item);
+                });
             }
 
             container.appendChild(fragment);
+
         });
 
         itemsText.textContent = `${totalItems} items in your cart`;
         totalText.textContent = formatPrice(subtotal);
-        if (cartCount) cartCount.textContent = totalItems;
+
+        if (cartCount) {
+            cartCount.textContent = totalItems;
+        }
+
     } catch (error) {
+
         console.error("Side cart error:", error);
-        container.innerHTML = "<p>Unable to load cart.</p>";
+
+        showMessage(errorMessage);
+
     }
 }
 
@@ -1306,14 +1432,24 @@ async function loadProductDetails() {
             item => String(item._id) === String(id)
         );
 
-        if (!product) {
-            const details = document.getElementById("productDetails");
+      if (!product) {
+    const details = document.getElementById("productDetails");
+    const notFound = document.getElementById("productNotFound");
 
-            if (details) {
-                details.innerHTML = "<h2>Product not found</h2>";
-            }
-            return;
-        }
+    if (details) {
+        details.querySelectorAll(
+            ":scope > img, :scope > .detail-info"
+        ).forEach(element => {
+            element.hidden = true;
+        });
+    }
+
+    if (notFound) {
+        notFound.hidden = false;
+    }
+
+    return;
+}
 
         // Store product and reset quantity
         currentDetailProduct = product;
@@ -1851,44 +1987,51 @@ function initializeShowMore() {
 
 function displayRemovedProducts() {
     const container = document.getElementById("removedProducts");
-    if (!container) return;
+    const template = document.getElementById("removedProductTemplate");
+    const emptyMessage = document.getElementById("removedEmptyMessage");
+
+    if (!container || !template || !emptyMessage) return;
 
     let removedProducts = [];
+
     try {
-        removedProducts = JSON.parse(localStorage.getItem("recentlyRemoved") || "[]");
-        if (!Array.isArray(removedProducts)) removedProducts = [];
+        removedProducts = JSON.parse(
+            localStorage.getItem("recentlyRemoved") || "[]"
+        );
+
+        if (!Array.isArray(removedProducts)) {
+            removedProducts = [];
+        }
     } catch {
         removedProducts = [];
     }
 
-    container.replaceChildren();
+    container.querySelectorAll(".removed-item").forEach(item => item.remove());
 
     if (!removedProducts.length) {
-        const emptyMessage = document.createElement("p");
-        emptyMessage.textContent = "No recently removed products";
-        container.appendChild(emptyMessage);
+        emptyMessage.hidden = false;
         return;
     }
 
-    removedProducts.slice(0, 2).forEach(product => {
-        const item = document.createElement("div");
-        item.className = "removed-item";
+    emptyMessage.hidden = true;
 
-        const image = document.createElement("img");
+    removedProducts.slice(0, 2).forEach(product => {
+        const clone = template.content.cloneNode(true);
+
+        const image = clone.querySelector(".removed-image");
         image.src = getImageUrl(product.image);
         image.alt = product.product_title || "Product";
 
-        const details = document.createElement("div");
-        const title = document.createElement("h4");
-        title.textContent = product.product_title || "Product";
- const description = document.createElement("p");
-        description.textContent = product.description || "description";
-        const price = document.createElement("p");
-        price.textContent = formatPrice(product.price);
+        clone.querySelector(".removed-title").textContent =
+            product.product_title || "Product";
 
-        details.append(title, price);
-        item.append(image, details);
-        container.appendChild(item);
+        clone.querySelector(".removed-description").textContent =
+            product.description || "Description";
+
+        clone.querySelector(".removed-price").textContent =
+            formatPrice(product.price);
+
+        container.appendChild(clone);
     });
 }
 
@@ -1946,6 +2089,7 @@ function showValidation(
     }
 
   const icon = document.getElementById("validationIcon");
+  const iconElement = icon.querySelector("i");
 const cancelBtn = document.getElementById("validationCancel");
 const confirmBtn = document.getElementById("validationConfirm");
 const closeBtn = document.getElementById("validationClose");
@@ -2075,7 +2219,6 @@ async function postpurchase(event) {
     const fields = {
         product_image: document.getElementById("image").dataset.image || document.getElementById("image").value || "",
         product_name: document.getElementById("product_title").value.trim(),
-        description:document.getElementById("description").value.trim(),
         Category: document.getElementById("category").value.trim(),
         Brand: document.getElementById("brand").value.trim(),
         Quantity: quantity,
@@ -2195,58 +2338,108 @@ async function loadPurchaseDetails() {
 
         const product = result.data || result.product || result;
 
+        // Product price and stock
         purchaseUnitPrice = getNumericPrice(product.price);
-        const hasStockField = product.quantity !== undefined || product.Quantity !== undefined;
+
+        const hasStockField =
+            product.quantity !== undefined ||
+            product.Quantity !== undefined;
+
         purchaseMaxStock = hasStockField ? getQuantity(product) : null;
 
-        document.getElementById("product_title").value =
-            product.product_title || "";
-        document.getElementById("description").value =
-            product.description || "";
-        document.getElementById("category").value =
-            product.category || "";
-        document.getElementById("brand").value =
-            product.brand || "";
+        // Product details
+        const productTitle = document.getElementById("product_title");
+        const category = document.getElementById("category");
+        const brand = document.getElementById("brand");
 
-        const quantityInput = document.getElementById("quantity");
-        quantityInput.value = quantity;
-
-        if (purchaseMaxStock !== null && purchaseMaxStock > 0) {
-            quantityInput.max = purchaseMaxStock;
+        if (productTitle) {
+            productTitle.value = product.product_title || "";
         }
 
+        if (category) {
+            category.value = product.category || product.Category || "";
+        }
+
+        if (brand) {
+            brand.value = product.brand || product.Brand || "";
+        }
+
+        // Quantity
+       const quantityInput = document.getElementById("quantity");
+
+if (!quantityInput) {
+    throw new Error("Quantity input not found in Purchase.html");
+}
+        if (quantityInput) {
+            quantityInput.value = quantity;
+
+            if (purchaseMaxStock !== null && purchaseMaxStock > 0) {
+                quantityInput.max = purchaseMaxStock;
+
+                if (quantity > purchaseMaxStock) {
+                    quantityInput.value = purchaseMaxStock;
+                }
+            }
+
+            quantityInput.oninput = updatePurchaseAmount;
+
+            quantityInput.onchange = () => {
+                if (
+                    !Number.isInteger(Number(quantityInput.value)) ||
+                    Number(quantityInput.value) < 1
+                ) {
+                    quantityInput.value = 1;
+                }
+
+                if (
+                    purchaseMaxStock !== null &&
+                    purchaseMaxStock > 0 &&
+                    Number(quantityInput.value) > purchaseMaxStock
+                ) {
+                    quantityInput.value = purchaseMaxStock;
+                }
+
+                updatePurchaseAmount();
+            };
+        }
+
+        // Update total amount
         updatePurchaseAmount();
 
-        quantityInput.oninput = updatePurchaseAmount;
-        quantityInput.onchange = () => {
-            if (!Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 1) {
-                quantityInput.value = 1;
-            }
-            updatePurchaseAmount();
-        };
-
+        // Product image
         const imageInput = document.getElementById("image");
-        imageInput.value = product.image || "";
-        imageInput.dataset.image = product.image || "";
+
+        if (imageInput) {
+            imageInput.value = product.image || "";
+            imageInput.dataset.image = product.image || "";
+        }
 
         const preview = document.getElementById("imagePreview");
 
-        if (product.image) {
+        if (preview && product.image) {
             preview.src = getImageUrl(product.image);
             preview.style.display = "block";
         }
 
+        // Stock validation
         if (purchaseMaxStock !== null && purchaseMaxStock <= 0) {
-            showValidation("This product is currently out of stock.", "Out of Stock", "error");
+            showValidation(
+                "This product is currently out of stock.",
+                "Out of Stock",
+                "error"
+            );
         }
 
     } catch (error) {
         console.error("Purchase details error:", error);
 
-        showValidation(error.message, "Error", "error");
+        showValidation(
+            error.message || "Unable to load product details.",
+            "Error",
+            "error"
+        );
     }
 }
-
 
 function buyNow(product) {
     if (!product || !product._id) {
@@ -2266,19 +2459,41 @@ function buyNow(product) {
 // ============================================================
 
 async function getOrders() {
+
     const ordersList = document.getElementById("ordersList");
-    if (!ordersList) return;
+
+    const orderTemplate = document.getElementById("orderCardTemplate");
+    const productTemplate = document.getElementById("orderProductTemplate");
+
+    const loading = document.getElementById("ordersLoading");
+    const loginMessage = document.getElementById("ordersLoginMessage");
+    const emptyMessage = document.getElementById("ordersEmptyMessage");
+    const errorMessage = document.getElementById("ordersErrorMessage");
+
+    if (!ordersList || !orderTemplate || !productTemplate) return;
+
+    const showMessage = (element) => {
+
+        [loading, loginMessage, emptyMessage, errorMessage].forEach(item => {
+            if (item) item.hidden = true;
+        });
+
+        if (element) element.hidden = false;
+    };
+
+    ordersList.querySelectorAll(".order-card").forEach(card => card.remove());
 
     const token = localStorage.getItem("token");
 
     if (!token) {
-        ordersList.innerHTML = "<p>Please login to view your orders.</p>";
+        showMessage(loginMessage);
         return;
     }
 
-    ordersList.innerHTML = "<p>Loading your orders...</p>";
+    showMessage(loading);
 
     try {
+
         const response = await fetch(`${API}/getpurchase`, {
             method: "GET",
             headers: {
@@ -2292,12 +2507,12 @@ async function getOrders() {
             throw new Error(result.message || "Failed to load orders");
         }
 
-      const orders = Array.isArray(result)
-    ? result
-    : result.data || result.orders || [];
+        const orders = Array.isArray(result)
+            ? result
+            : result.data || result.orders || [];
 
         if (!Array.isArray(orders) || orders.length === 0) {
-            ordersList.innerHTML = "<h3>No orders found!</h3>";
+            showMessage(emptyMessage);
             return;
         }
 
@@ -2305,89 +2520,116 @@ async function getOrders() {
         const groupedOrders = {};
 
         orders.forEach(order => {
-            // Old records without orderId remain separate
+
             const groupKey = order.orderId || order._id;
 
             if (!groupedOrders[groupKey]) {
+
                 groupedOrders[groupKey] = {
                     orderId: groupKey,
                     items: [],
-                    status: order.status,
-                    customer_name: order.customer_name,
-                    mode_of_payment: order.mode_of_payment
+                    status: order.status
                 };
+
             }
 
             groupedOrders[groupKey].items.push(order);
+
         });
+
+        showMessage(null);
 
         const orderGroups = Object.values(groupedOrders);
 
-        ordersList.innerHTML = orderGroups.map((group, index) => {
+        orderGroups.forEach((group, index) => {
 
-            const total = group.items.reduce((sum, item) => {
-                return sum +
-                    (Number(item.price || 0) *
-                    Number(item.Quantity || 0));
-            }, 0);
+            const fragment = orderTemplate.content.cloneNode(true);
+
+            const card = fragment.querySelector(".order-card");
+
+            const heading = card.querySelector(".order-number");
+            const status = card.querySelector(".order-status");
+            const productsContainer = card.querySelector(".order-products");
+            const cancelButton = card.querySelector(".cancel-order-btn");
+            const totalElement = card.querySelector(".order-total");
 
             const isCancelled = group.status === "Cancelled";
 
-            const productsHTML = group.items.map(order => `
-                <div class="order-product">
+            heading.textContent = `Order #${index + 1}`;
 
-                    <img src="${getImageUrl(order.product_image)}"
-                         alt="${order.product_name || 'Product'}"
-                         onerror="this.src='./logo/favicon.ico'">
+            status.textContent = group.status || "Purchased";
 
-                    <div class="product-info">
-                        <h3>${order.product_name || "N/A"}</h3>
-                        <p>Category: ${order.Category || "N/A"}</p>
-                        <p>Brand: ${order.Brand || "N/A"}</p>
-                        <p>Quantity: ${order.Quantity || 0}</p>
-                        <p>Price: ${formatPrice(order.price)}</p>
-                        <p>Mode of Payment: ${order.mode_of_payment || "N/A"}</p>
-                    </div>
+            status.classList.add(
+                isCancelled ? "cancelled-status" : "purchased-status"
+            );
 
-                </div>
-            `).join("");
+            let total = 0;
 
-            return `
-                <div class="order-card">
+            group.items.forEach(order => {
 
-                    <div class="order-heading">
-                        <h3 style=
-                        "color:black">Order #${index + 1}</h3>
-                        <span class="${isCancelled ? 'cancelled-status' : 'purchased-status'}">
-                            ${group.status || "Purchased"}
-                        </span>
-                    </div>
+                const productFragment = productTemplate.content.cloneNode(true);
 
-                    <div class="order-products">
-                        ${productsHTML}
-                    </div>
+                const productCard = productFragment.querySelector(".order-product");
 
-                    <div>
-                        <button
-                            class="cancel-order-btn"
-                            onclick="cancelOrder('${group.items[0]._id}', this)"
-                            ${isCancelled ? "disabled" : ""}
-                        >
-                            ${isCancelled ? "Cancelled" : "Cancel Order"}
-                        </button>
-                    </div>
+                const image = productCard.querySelector("img");
 
-                    <div class="order-footer">
-                        <h3>Total Amount: ${formatPrice(total)}</h3>
-                    </div>
+                image.src = getImageUrl(order.product_image);
+                image.alt = order.product_name || "Product";
 
-                </div>
-            `;
-        }).join("");
+                image.addEventListener("error", () => {
+                    image.src = "./logo/favicon.ico";
+                }, { once: true });
+
+                productCard.querySelector(".order-product-name").textContent =
+                    order.product_name || "N/A";
+
+                productCard.querySelector(".order-product-category").textContent =
+                    `Category: ${order.Category || "N/A"}`;
+
+                productCard.querySelector(".order-product-brand").textContent =
+                    `Brand: ${order.Brand || "N/A"}`;
+
+                productCard.querySelector(".order-product-quantity").textContent =
+                    `Quantity: ${order.Quantity || 0}`;
+
+                productCard.querySelector(".order-product-price").textContent =
+                    `Price: ${formatPrice(order.price)}`;
+
+                productCard.querySelector(".order-product-payment").textContent =
+                    `Mode of Payment: ${order.mode_of_payment || "N/A"}`;
+
+                productsContainer.appendChild(productFragment);
+
+                total += Number(order.price || 0) *
+                    Number(order.Quantity || 0);
+
+            });
+
+            cancelButton.textContent =
+                isCancelled ? "Cancelled" : "Cancel Order";
+
+            cancelButton.disabled = isCancelled;
+
+            cancelButton.addEventListener("click", () => {
+                cancelOrder(group.items[0]._id, cancelButton);
+            });
+
+            totalElement.textContent =
+                `Total Amount: ${formatPrice(total)}`;
+
+            ordersList.appendChild(fragment);
+
+        });
 
     } catch (error) {
+
         console.error("Get Orders Error:", error);
-        ordersList.innerHTML = `<p>${error.message}</p>`;
+
+        showMessage(errorMessage);
+
+        if (errorMessage) {
+            errorMessage.textContent = error.message;
+        }
     }
 }
 
@@ -2442,51 +2684,85 @@ function handlePurchaseSubmit(event) {
 async function loadCartPurchaseDetails() {
     const container = document.getElementById("cartPurchaseProducts");
     const totalInput = document.getElementById("cartPurchaseTotal");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const loadingMessage = document.getElementById("cartPurchaseLoading");
+    const emptyMessage = document.getElementById("cartPurchaseEmpty");
+    const errorMessage = document.getElementById("cartPurchaseError");
+
+    const template = document.getElementById("cartPurchaseProductTemplate");
+
+    if (!container || !totalInput || !template) return;
+
+    loadingMessage.hidden = false;
+    emptyMessage.hidden = true;
+    errorMessage.hidden = true;
+
+    container.querySelectorAll(".cart-purchase-item").forEach(item => item.remove());
 
     try {
-        container.innerHTML = "<p>Loading cart products...</p>";
-
         cartPurchaseItems = await getCartProducts();
 
+        loadingMessage.hidden = true;
+
         if (!cartPurchaseItems.length) {
-            container.innerHTML = "<p>Your cart is empty!</p>";
+            emptyMessage.hidden = false;
             totalInput.value = formatPrice(0);
-            document.getElementById("submitBtn").disabled = true;
+
+            if (submitBtn) submitBtn.disabled = true;
             return;
         }
 
         let total = 0;
 
-        container.innerHTML = cartPurchaseItems.map(item => {
+        cartPurchaseItems.forEach(item => {
             const quantity = getCartQuantity(item);
             const unitPrice = getNumericPrice(item.price);
             const itemTotal = unitPrice * quantity;
 
             total += itemTotal;
 
-            return `
-                <div class="cart-purchase-item">
-                    <img src="${getImageUrl(item.image)}"
-                         alt="${item.product_title || "Product"}"
-                         onerror="this.style.display='none'">
+            const clone = template.content.cloneNode(true);
 
-                    <div>
-                        <h4>${item.product_title || "Product"}</h4>
-                        <p>Category: ${item.category || "N/A"}</p>
-                        <p>Brand: ${item.brand || "N/A"}</p>
-                        <p>Quantity: ${quantity}</p>
-                        <p>Price: ${formatPrice(unitPrice)}</p>
-                        <strong>Subtotal: ${formatPrice(itemTotal)}</strong>
-                    </div>
-                </div>
-            `;
-        }).join("");
+            const image = clone.querySelector(".cart-purchase-image");
+            image.src = getImageUrl(item.image);
+            image.alt = item.product_title || "Product";
+
+            image.onerror = function () {
+                this.style.display = "none";
+            };
+
+            clone.querySelector(".cart-purchase-title").textContent =
+                item.product_title || "Product";
+
+            clone.querySelector(".cart-purchase-category").textContent =
+                `Category: ${item.category || "N/A"}`;
+
+            clone.querySelector(".cart-purchase-brand").textContent =
+                `Brand: ${item.brand || "N/A"}`;
+
+            clone.querySelector(".cart-purchase-quantity").textContent =
+                `Quantity: ${quantity}`;
+
+            clone.querySelector(".cart-purchase-price").textContent =
+                `Price: ${formatPrice(unitPrice)}`;
+
+            clone.querySelector(".cart-purchase-subtotal").textContent =
+                `Subtotal: ${formatPrice(itemTotal)}`;
+
+            container.appendChild(clone);
+        });
 
         totalInput.value = formatPrice(total);
 
+        if (submitBtn) submitBtn.disabled = false;
+
     } catch (error) {
         console.error("Cart purchase loading error:", error);
-        container.innerHTML = `<p>${error.message}</p>`;
+
+        loadingMessage.hidden = true;
+        errorMessage.textContent = error.message || "Unable to load cart products.";
+        errorMessage.hidden = false;
     }
 }
 
@@ -2702,28 +2978,42 @@ function showLogin(event) {
         ?.classList.remove("show-signup");
 }
 async function loadWishlistPage() {
+
     const wishlistList = document.getElementById("wishlistList");
     const wishlistCount = document.getElementById("wishlistCount");
 
-    if (!wishlistList) return;
+    const template = document.getElementById("wishlistProductTemplate");
+
+    const loading = document.getElementById("wishlistLoading");
+    const loginMessage = document.getElementById("wishlistLoginMessage");
+    const emptyMessage = document.getElementById("wishlistEmptyMessage");
+    const errorMessage = document.getElementById("wishlistErrorMessage");
+
+    if (!wishlistList || !template) return;
+
+    const showMessage = (element) => {
+        [loading, loginMessage, emptyMessage, errorMessage].forEach(item => {
+            if (item) item.hidden = true;
+        });
+
+        if (element) element.hidden = false;
+    };
+
+    wishlistList.querySelectorAll(".wishlist-card").forEach(card => card.remove());
 
     const token = localStorage.getItem("token");
 
     if (!token) {
+
         if (wishlistCount) wishlistCount.textContent = "0 Items";
-        wishlistList.innerHTML = `
-            <div class="empty-wishlist">
-                <i class="fa-regular fa-heart"></i>
-                <h3>Please login to view your wishlist</h3>
-                <p>Sign in to see and manage your saved products.</p>
-                <a href="login.html">Go to Login</a>
-            </div>
-        `;
+
+        showMessage(loginMessage);
         return;
     }
 
     try {
-        wishlistList.innerHTML = `<p class="wishlist-status">Loading your wishlist...</p>`;
+
+        showMessage(loading);
 
         const response = await fetch(`${API}/wishlist`, {
             headers: {
@@ -2732,115 +3022,94 @@ async function loadWishlistPage() {
         });
 
         const result = await readJsonResponse(response);
-        const wishlist = (result.data || []).filter(item => item && item.productId);
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to load wishlist");
+        }
+
+        const wishlist = (result.data || []).filter(
+            item => item && item.productId
+        );
 
         if (wishlistCount) {
-            wishlistCount.textContent = `${wishlist.length} ${wishlist.length === 1 ? "Item" : "Items"}`;
+            wishlistCount.textContent =
+                `${wishlist.length} ${wishlist.length === 1 ? "Item" : "Items"}`;
         }
 
         if (wishlist.length === 0) {
-            wishlistList.innerHTML = `
-                <div class="empty-wishlist">
-                    <i class="fa-regular fa-heart"></i>
-                    <h3>Your wishlist is empty</h3>
-                    <p>Add your favourite products to see them here.</p>
-                    <a href="Products.html">Explore Products</a>
-                </div>
-            `;
+            showMessage(emptyMessage);
             return;
         }
 
-        wishlistList.innerHTML = wishlist.map((item, index) => {
+        showMessage(null);
+
+        wishlist.forEach(item => {
+
             const product = item.productId;
+
             const image = product.product_image || product.image;
             const name = product.product_name || product.product_title || "Product";
             const category = product.Category || product.category || "Uncategorized";
             const price = product.product_price ?? product.price;
             const originalPrice = product.original_price;
-            const showOriginal = getNumericPrice(originalPrice) > getNumericPrice(price);
 
-            return `
-                <div class="wishlist-card">
+            const fragment = template.content.cloneNode(true);
 
-                    <div class="wishlist-image-wrapper">
+            const card = fragment.querySelector(".wishlist-card");
 
-                        <img src="${getImageUrl(image)}"
-                            alt="${name}"
-                            class="product-image"
-                            onclick="openProduct('${product._id}')">
+            const productImage = card.querySelector(".product-image");
+            const title = card.querySelector(".title");
 
-                        <button class="wishlist-heart active"
-                            type="button"
-                            onclick="removeWishlistItem('${item._id}')"
-                            title="Remove from wishlist"
-                            aria-label="Remove from wishlist">
-                            <i class="fa-solid fa-heart"></i>
-                        </button>
+            productImage.src = getImageUrl(image);
+            productImage.alt = name;
 
-                    </div>
+            title.textContent = name;
 
-                    <div class="wishlist-details">
+            card.querySelector(".category").textContent = category;
+            card.querySelector(".price").textContent = formatPrice(price);
 
-                        <p class="category">${category}</p>
+            card.querySelector(".original-price").textContent =
+                getNumericPrice(originalPrice) > getNumericPrice(price)
+                    ? formatPrice(originalPrice)
+                    : "";
 
-                        <h3 class="title" onclick="openProduct('${product._id}')">${name}</h3>
+            const openDetails = () => openProduct(product._id);
 
-                        <div class="price-row wishlist-price">
-                            <p class="price">${formatPrice(price)}</p>
-                            ${showOriginal ? `<p class="original-price">${formatPrice(originalPrice)}</p>` : ""}
-                        </div>
+            productImage.addEventListener("click", openDetails);
+            title.addEventListener("click", openDetails);
 
-                        <div class="product-btn">
-                            <button class="cart" type="button" data-wishlist-cart="${index}">
-                                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
-                            </button>
-                            <button class="buy" type="button" data-wishlist-buy="${index}">
-                                <i class="fa-solid fa-basket-shopping"></i> Buy Now
-                            </button>
-                        </div>
+            card.querySelector(".wishlist-heart").addEventListener("click", () => {
+                removeWishlistItem(item._id);
+            });
 
-                    </div>
+            card.querySelector(".cart").addEventListener("click", async () => {
 
-                </div>
-            `;
-        }).join("");
-
-        wishlist.forEach((item, index) => {
-            const product = item.productId;
-            const cartBtn = wishlistList.querySelector(`[data-wishlist-cart="${index}"]`);
-            const buyBtn = wishlistList.querySelector(`[data-wishlist-buy="${index}"]`);
-
-            if (cartBtn) {
-                cartBtn.addEventListener("click", async () => {
-                    await addProductToCart({
-                        ...product,
-                        image: product.product_image || product.image,
-                        category: product.Category || product.category,
-                        product_title: product.product_name || product.product_title,
-                        price: product.product_price ?? product.price,
-                        quantity: 1
-                    });
+                await addProductToCart({
+                    ...product,
+                    image: image,
+                    category: category,
+                    product_title: name,
+                    price: price,
+                    quantity: 1
                 });
-            }
 
-            if (buyBtn) {
-                buyBtn.addEventListener("click", () => {
-                    buyNow(product);
-                });
-            }
+            });
+
+            card.querySelector(".buy").addEventListener("click", () => {
+                buyNow(product);
+            });
+
+            wishlistList.appendChild(fragment);
+
         });
 
     } catch (error) {
+
         console.error("Wishlist loading error:", error);
 
-        wishlistList.innerHTML = `
-            <div class="empty-wishlist">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <h3>Unable to load wishlist</h3>
-                <p>Please try again in a moment.</p>
-                <a href="Products.html">Browse Products</a>
-            </div>
-        `;
+        if (wishlistCount) wishlistCount.textContent = "0 Items";
+
+        showMessage(errorMessage);
     }
 }
 
@@ -2873,84 +3142,103 @@ async function removeWishlistItem(wishlistId) {
 function displayRelatedProducts(currentProduct, allProducts) {
 
     const container = document.getElementById("relatedProducts");
+    const template = document.getElementById("relatedProductTemplate");
+    const emptyMessage = document.getElementById("relatedProductsEmpty");
 
-    if (!container) return;
+    if (!container || !template) return;
 
-    const relatedProducts = allProducts.filter(item =>
-        String(item._id) !== String(currentProduct._id) &&
-        item.category?.toLowerCase() === currentProduct.category?.toLowerCase()
-    ).slice(0, 4);
+    container.replaceChildren();
 
-    container.innerHTML = "";
+    const currentCategory = String(currentProduct.category || "")
+        .trim()
+        .toLowerCase();
+
+    const relatedProducts = allProducts.filter(item => {
+
+        const itemCategory = String(item.category || "")
+            .trim()
+            .toLowerCase();
+
+        return (
+            String(item._id) !== String(currentProduct._id) &&
+            itemCategory === currentCategory
+        );
+
+    }).slice(0, 4);
+
+    console.log("Current Product Category:", currentCategory);
+    console.log("Related Products:", relatedProducts);
+
+    if (emptyMessage) {
+        emptyMessage.hidden = relatedProducts.length > 0;
+    }
 
     relatedProducts.forEach(product => {
 
-        const card = document.createElement("div");
-        card.className = "dynamic-product";
+        const fragment = template.content.cloneNode(true);
 
-        card.innerHTML = `
-            <img src="${getImageUrl(product.image)}"
-                 alt="Product"
-                 class="product-image"
-                 style="cursor:pointer;">
+        const card = fragment.querySelector(".dynamic-product");
 
-            <button class="product-wishlist" type="button" aria-label="Add to wishlist">
-                <i class="fa-regular fa-heart"></i>
-            </button>
+        const image = card.querySelector(".product-image");
+        const title = card.querySelector(".title");
+        const category = card.querySelector(".category");
+        const price = card.querySelector(".price");
+        const originalPrice = card.querySelector(".original-price");
 
-            <p class="category">${product.category || ""}</p>
+        image.src = getImageUrl(product.image);
+        image.alt = product.product_title || "Product";
 
-            <p class="title" style="cursor:pointer;">
-                ${product.product_title || ""}
-            </p>
-
-            <div class="price-row">
-                <p class="price">${formatPrice(product.price)}</p>
-                <p class="original-price">
-                    ${getNumericPrice(product.original_price) > getNumericPrice(product.price)
-                        ? formatPrice(product.original_price)
-                        : ""}
-                </p>
-            </div>
-
-            <div class="product-btn">
-                <button class="cart" type="button">
-                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
-                </button>
-
-                <button class="buy" type="button">
-                    <i class="fa-solid fa-basket-shopping"></i> Buy Now
-                </button>
-            </div>
-        `;
-
-        const openDetails = () => {
-            window.location.href = `./ProductDetails.html?id=${product._id}`;
+        image.onerror = function () {
+            this.style.display = "none";
         };
 
-        card.querySelector(".product-image").onclick = openDetails;
-        card.querySelector(".title").onclick = openDetails;
+        title.textContent = product.product_title || "Product";
+        category.textContent = product.category || "Uncategorized";
 
-        card.querySelector(".cart").onclick = () => {
-            if (getQuantity(product) <= 0) return;
+        price.textContent = formatPrice(product.price);
+
+        const original = getNumericPrice(product.original_price);
+        const current = getNumericPrice(product.price);
+
+        if (original > current) {
+            originalPrice.textContent = formatPrice(product.original_price);
+        } else {
+            originalPrice.style.display = "none";
+        }
+
+        const openDetails = () => {
+            openProduct(product._id);
+        };
+
+        image.addEventListener("click", openDetails);
+        title.addEventListener("click", openDetails);
+
+        card.querySelector(".cart").addEventListener("click", () => {
+
+            if (getQuantity(product) <= 0) {
+                showValidation("Product is out of stock.", "Out of Stock", "error");
+                return;
+            }
 
             addProductToCart({
                 ...product,
                 quantity: 1
             });
-        };
 
-        card.querySelector(".buy").onclick = () => {
-            if (getQuantity(product) <= 0) return;
+        });
 
-            window.location.href =
-                `./Purchase.html?id=${product._id}&quantity=1`;
-        };
+        card.querySelector(".buy").addEventListener("click", () => {
 
-        container.appendChild(card);
+            if (getQuantity(product) <= 0) {
+                showValidation("Product is out of stock.", "Out of Stock", "error");
+                return;
+            }
+
+            buyNow(product);
+
+        });
+
+        container.appendChild(fragment);
+
     });
-
-    if (relatedProducts.length === 0) {
-        container.innerHTML = "<p>No related products available.</p>";
-    }
 }
