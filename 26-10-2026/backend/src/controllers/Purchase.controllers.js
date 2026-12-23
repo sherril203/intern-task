@@ -1,4 +1,4 @@
-const ContactModel = require('../model/contact.model');
+const ContactModel = require('../models/contact.model');
 const { sendmailer } = require('../utils/nodemailer');
 
 const postContact = async (req, res) => {

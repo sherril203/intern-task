@@ -1,4 +1,4 @@
-const ProductModel = require('../model/product.model');
+const ProductModel = require('../models/product.model');
 const { ConfirmationMail } = require('../utils/nodemailer');
 
 const postPurchase = async (req, res) => {
