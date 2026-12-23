@@ -1,6 +1,7 @@
 const { PurchaseModel } = require('../models/Purchase.model');
 const { ConfirmationMail } = require('../utils/mailservice');
 const crypto = require("crypto");
+
 const postPurchaseData = async (req, res) => {
     try {
         const {
@@ -21,7 +22,10 @@ const postPurchaseData = async (req, res) => {
             });
         }
 
-        console.log("Received Purchase Body:", JSON.stringify(req.body, null, 2));
+        console.log(
+            "Received Purchase Body:",
+            JSON.stringify(req.body, null, 2)
+        );
 
         // Validate quantity
         for (const product of products) {
@@ -61,51 +65,68 @@ const postPurchaseData = async (req, res) => {
         // Save purchase
         const savedOrders = await PurchaseModel.insertMany(purchaseItems);
 
-        // Send confirmation emails
-        for (const order of savedOrders) {
-            try {
-                const mailData = {
-                    product_title: order.product_name,
-                    category: order.Category,
-                    brand: order.Brand,
-                    price: order.price,
-                    quantity: order.Quantity,
-                    status: order.status,
-                    payment_mode: order.mode_of_payment,
-                    mobile_no: order.phone_no,
-                    address: order.address,
-                    orderId: order.orderId
-                };
+        console.log("Purchase saved:", savedOrders.length);
 
-                await ConfirmationMail(
-                    order.email,
-                    "Purchase Confirmation - ProductWorld",
-                    mailData,
-                    order.customer_name
-                );
-
-                console.log("Purchase email sent:", order.email);
-
-            } catch (mailError) {
-                console.error("Purchase email failed:", mailError);
-            }
-        }
-
-        // Send only ONE response
-        return res.status(201).json({
+        // Send response immediately
+        res.status(201).json({
             message: "Purchase successful!",
             orderId,
             data: savedOrders
         });
 
+        // Send confirmation emails in background
+        setImmediate(async () => {
+            console.log("Purchase email background task started");
+
+            for (const order of savedOrders) {
+                try {
+                    console.log("Sending purchase email to:", order.email);
+
+                    const mailData = {
+                        product_title: order.product_name,
+                        category: order.Category,
+                        brand: order.Brand,
+                        price: order.price,
+                        quantity: order.Quantity,
+                        status: order.status,
+                        payment_mode: order.mode_of_payment,
+                        mobile_no: order.phone_no,
+                        address: order.address,
+                        orderId: order.orderId
+                    };
+
+                    const info = await ConfirmationMail(
+                        order.email,
+                        "Purchase Confirmation - ProductWorld",
+                        mailData,
+                        order.customer_name
+                    );
+
+                    console.log(
+                        "Purchase email sent:",
+                        info.messageId
+                    );
+
+                } catch (mailError) {
+                    console.error(
+                        "Purchase email failed:",
+                        mailError
+                    );
+                }
+            }
+        });
+
     } catch (error) {
         console.error("Purchase Error:", error);
 
-        return res.status(500).json({
-            message: error.message || "Purchase failed."
-        });
+        if (!res.headersSent) {
+            return res.status(500).json({
+                message: error.message || "Purchase failed."
+            });
+        }
     }
 };
+
 
 
 // Get all purchase details
