@@ -1,8 +1,6 @@
 const { PurchaseModel } = require('../models/Purchase.model');
 const { ConfirmationMail } = require('../utils/mailservice');
-
 const crypto = require("crypto");
-
 const postPurchaseData = async (req, res) => {
     try {
         const {
@@ -33,16 +31,14 @@ const postPurchaseData = async (req, res) => {
 
             if (!Number.isInteger(quantity) || quantity < 1) {
                 return res.status(400).json({
-                    message: "Please enter a valid quantity",
-                    product: product.product_name,
-                    receivedQuantity: product.Quantity ?? product.quantity
+                    message: "Please enter a valid quantity"
                 });
             }
 
             product.Quantity = quantity;
         }
 
-        // Generate one order ID
+        // Generate order ID
         const orderId = crypto.randomUUID();
 
         const purchaseItems = products.map(product => ({
@@ -62,61 +58,55 @@ const postPurchaseData = async (req, res) => {
             status: "Purchased"
         }));
 
-        // Save purchase in MongoDB
+        // Save purchase
         const savedOrders = await PurchaseModel.insertMany(purchaseItems);
 
-        // Respond immediately after successful database save
-        res.status(201).json({
+        // Send confirmation emails
+        for (const order of savedOrders) {
+            try {
+                const mailData = {
+                    product_title: order.product_name,
+                    category: order.Category,
+                    brand: order.Brand,
+                    price: order.price,
+                    quantity: order.Quantity,
+                    status: order.status,
+                    payment_mode: order.mode_of_payment,
+                    mobile_no: order.phone_no,
+                    address: order.address,
+                    orderId: order.orderId
+                };
+
+                await ConfirmationMail(
+                    order.email,
+                    "Purchase Confirmation - ProductWorld",
+                    mailData,
+                    order.customer_name
+                );
+
+                console.log("Purchase email sent:", order.email);
+
+            } catch (mailError) {
+                console.error("Purchase email failed:", mailError);
+            }
+        }
+
+        // Send only ONE response
+        return res.status(201).json({
             message: "Purchase successful!",
             orderId,
             data: savedOrders
         });
 
-        // Send emails separately without delaying the API response
-        setImmediate(async () => {
-            for (const order of savedOrders) {
-                try {
-                    const mailData = {
-                        product_title: order.product_name,
-                        category: order.Category,
-                        brand: order.Brand,
-                        price: order.price,
-                        quantity: order.Quantity,
-                        status: order.status,
-                        payment_mode: order.mode_of_payment,
-                        mobile_no: order.phone_no,
-                        address: order.address,
-                        orderId: order.orderId
-                    };
-
-                    await ConfirmationMail(
-                        order.email,
-                        "Purchase Confirmation - ProductWorld",
-                        mailData,
-                        order.customer_name
-                    );
-
-                    console.log("Purchase email sent to:", order.email);
-
-                } catch (mailError) {
-                    console.error(
-                        `Email failed for ${order.email}:`,
-                        mailError
-                    );
-                }
-            }
-        });
-
     } catch (error) {
         console.error("Purchase Error:", error);
 
-        if (!res.headersSent) {
-            return res.status(500).json({
-                message: error.message || "Purchase failed."
-            });
-        }
+        return res.status(500).json({
+            message: error.message || "Purchase failed."
+        });
     }
 };
+
 
 // Get all purchase details
 const getPurchaseData = async (req, res) => {

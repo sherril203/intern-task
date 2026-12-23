@@ -19,22 +19,27 @@ transport.verify((error, success) => {
         console.log("Mail server is ready:", success);
     }
 });
+
 const sendmailer = async (to, subject, data) => {
     try {
         const mailoptions = {
             from: mail,
             to,
             subject,
-            text: "Thank you for your feedback"
+            text: `New Customer Feedback\n\n${JSON.stringify(data, null, 2)}`
         };
 
         const info = await transport.sendMail(mailoptions);
+
+        console.log("Feedback email sent:", info.response);
         return info;
 
     } catch (err) {
+        console.error("Feedback email error:", err);
         throw err;
     }
 };
+
 
 const ConfirmationMail = async (to, subject, data, name) => {
     try {

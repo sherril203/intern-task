@@ -142,7 +142,7 @@ async function getCartProducts() {
 // ============================================================
 
 async function getWishlistProducts() {
-   const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     if (!token) return [];
 
@@ -155,9 +155,15 @@ async function getWishlistProducts() {
 
     const result = await readJsonResponse(response);
 
-    return Array.isArray(result)
+    const wishlist = Array.isArray(result)
         ? result
-        : result.data || [];
+        : result.data || result.wishlist || result.items || [];
+
+    if (!Array.isArray(wishlist)) {
+        throw new Error("Invalid wishlist response.");
+    }
+
+    return wishlist;
 }
 async function loadWishlistState() {
     if (!localStorage.getItem("token")) {
@@ -791,7 +797,9 @@ function applyProductFilters() {
 
     displayedProducts = allProducts.filter(item => {
         const title = String(item.product_title || "").toLowerCase();
-        const category = String(item.category || "").toLowerCase();
+       const category = Array.isArray(item.category)
+    ? item.category.join(",").toLowerCase()
+    : String(item.category || "").toLowerCase();
         const brand = String(item.brand || "").toLowerCase();
         const price = getNumericPrice(item.price);
 
