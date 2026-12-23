@@ -1,7 +1,8 @@
 
 const ContactModel = require('../models/contact.model');
-
+const { sendmailer } = require('../utils/mailservice');
 // POST CONTACT
+
 const postContact = async (req, res) => {
     try {
 
@@ -9,7 +10,18 @@ const postContact = async (req, res) => {
 
         await saved.save();
 
-        res.status(201).json({
+        // Send feedback email
+        try {
+            await sendmailer(
+                process.env.Mail,
+                "New Customer Feedback - ProductWorld",
+                req.body
+            );
+        } catch (mailError) {
+            console.error("Contact email error:", mailError);
+        }
+
+        return res.status(201).json({
             message: "Feedback submitted successfully",
             data: saved
         });
@@ -18,11 +30,12 @@ const postContact = async (req, res) => {
 
         console.error("Error in contact form:", err);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: err.message
         });
     }
 };
+
 
 
 // GET CONTACT
