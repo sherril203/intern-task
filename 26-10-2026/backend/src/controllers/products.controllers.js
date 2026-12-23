@@ -1,139 +1,62 @@
 const ProductModel=require('../models/product.model')
-
-const postPurchaseData = async (req, res) => {
+const postProductData = async (req, res) => {
     try {
-        console.log("Purchase API reached");
+        console.log("Request Body:", req.body);
+        console.log("Uploaded File:", req.file);
 
-        const {
-            customer_name,
-            email,
-            phone_no,
-            address,
-            mode_of_payment
-        } = req.body;
+        const quantity = Number(req.body.quantity);
 
-        const products = Array.isArray(req.body.products)
-            ? req.body.products
-            : [req.body];
-
-        if (!products.length) {
+        if (
+            req.body.quantity === undefined ||
+            req.body.quantity === "" ||
+            !Number.isInteger(quantity) ||
+            quantity < 0
+        ) {
             return res.status(400).json({
-                message: "No products found."
+                message: "Please enter a valid quantity"
             });
         }
-
-        // Validate customer details
-        if (!customer_name || !email || !phone_no || !address || !mode_of_payment) {
-            return res.status(400).json({
-                message: "Please provide all customer details."
-            });
-        }
-
-        // Validate products
-        for (const product of products) {
-            const quantity = Number(
-                product.Quantity ?? product.quantity
-            );
-
-            const price = Number(product.price);
-
-            if (!Number.isInteger(quantity) || quantity < 1) {
-                return res.status(400).json({
-                    message: "Please enter a valid quantity."
-                });
-            }
-
-            if (!Number.isFinite(price) || price <= 0) {
-                return res.status(400).json({
-                    message: "Invalid product price."
-                });
-            }
-
-            product.Quantity = quantity;
-        }
-
-        const orderId = crypto.randomUUID();
-
-        const purchaseItems = products.map(product => ({
-            userId: req.user.id,
-            orderId,
-            product_image: product.product_image || "",
-            product_name: product.product_name || "",
-            Category: product.Category || "",
-            Brand: product.Brand || "",
-            Quantity: product.Quantity,
-            price: Number(product.price),
-            customer_name,
-            email,
-            phone_no,
-            address,
-            mode_of_payment,
-            status: "Purchased"
-        }));
-
-        // Save to MongoDB
-        console.log("Saving purchase...");
-
-        const savedOrders = await PurchaseModel.insertMany(purchaseItems);
-
-        console.log("Purchase saved:", savedOrders.length);
-
-        // Respond immediately after database save
-        res.status(201).json({
-            message: "Purchase successful!",
-            orderId,
-            data: savedOrders
-        });
-
-        // Send emails separately
-        setImmediate(async () => {
-            for (const order of savedOrders) {
-                try {
-                    console.log("Sending purchase email to:", order.email);
-
-                    const mailData = {
-                        product_title: order.product_name,
-                        category: order.Category,
-                        brand: order.Brand,
-                        price: order.price,
-                        quantity: order.Quantity,
-                        status: order.status,
-                        payment_mode: order.mode_of_payment,
-                        mobile_no: order.phone_no,
-                        address: order.address,
-                        orderId: order.orderId
-                    };
-
-                    const info = await ConfirmationMail(
-                        order.email,
-                        "Purchase Confirmation - ProductWorld",
-                        mailData,
-                        order.customer_name
-                    );
-
-                    console.log("Purchase email sent:", info.messageId);
-
-                } catch (mailError) {
-                    console.error(
-                        "Purchase email failed:",
-                        order.email,
-                        mailError.message
-                    );
-                }
-            }
-        });
-
-    } catch (error) {
-        console.error("Purchase Error:", error);
-
-        if (!res.headersSent) {
-            return res.status(500).json({
-                message: error.message || "Purchase failed."
-            });
-        }
-    }
+console.log("Description:", req.body.description);
+console.log("All Body:", req.body);
+      const data = {
+    product_title: req.body.product_title,
+    description: req.body.description,
+    category: req.body.category,
+    price: req.body.price,
+    original_price: req.body.original_price,
+    brand: req.body.brand,
+    quantity,
+    status: quantity === 0 ? "out of stock" :
+        quantity <= 5 ? "low stock" : "available"
 };
 
+console.log("Data before saving:", data);
+
+        if (req.file) {
+            data.image = req.file.filename;
+        } else {
+            return res.status(400).json({
+                message: "Image file not received"
+            });
+        }
+
+        const saved = await ProductModel.create(data);
+
+console.log("Saved Product:", saved);
+console.log("Saved Description:", saved.description);
+
+        return res.status(201).json({
+            message: "Product data added",
+            data: saved
+        });
+
+    } catch (err) {
+        console.error("Error in product data:", err);
+        return res.status(500).json({
+            message: err.message
+        });
+    }
+};
 const getProductData=async(req,res)=>{
     try{
         const display=await ProductModel.find().sort({_id:-1})
