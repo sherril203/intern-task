@@ -2,41 +2,46 @@
 const ContactModel = require('../models/contact.model');
 const { sendmailer } = require('../utils/mailservice');
 // POST CONTACT
-
 const postContact = async (req, res) => {
     try {
-
         const saved = new ContactModel(req.body);
 
         await saved.save();
 
-        // Send feedback email
-        try {
-            await sendmailer(
-                process.env.Mail,
-                "New Customer Feedback - ProductWorld",
-                req.body
-            );
-        } catch (mailError) {
-            console.error("Contact email error:", mailError);
-        }
-
-        return res.status(201).json({
+        // Respond immediately
+        res.status(201).json({
             message: "Feedback submitted successfully",
             data: saved
         });
 
-    } catch (err) {
+        // Send feedback email in background
+        setImmediate(async () => {
+            try {
+                console.log("Sending feedback email to:", process.env.Mail);
 
-        console.error("Error in contact form:", err);
+                const info = await sendmailer(
+                    process.env.Mail,
+                    "New Customer Feedback - ProductWorld",
+                    req.body
+                );
 
-        return res.status(500).json({
-            message: err.message
+                console.log("Feedback email sent:", info.messageId);
+
+            } catch (error) {
+                console.error("Feedback email failed:", error.message);
+            }
         });
+
+    } catch (error) {
+        console.error("Contact form error:", error);
+
+        if (!res.headersSent) {
+            return res.status(500).json({
+                message: error.message
+            });
+        }
     }
 };
-
-
 
 // GET CONTACT
 const getContact = async (req, res) => {

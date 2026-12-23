@@ -2191,93 +2191,137 @@ if (document.readyState === "loading") {
 }
 
 //purchase
+
 async function postpurchase(event) {
     event.preventDefault();
-
-    const token = localStorage.getItem("token");
-
-    if (!token) {
-        showValidation("Please login first.", "Login Required", "error");
-        return;
-    }
-
-    const quantity = Number(document.getElementById("quantity").value);
-    const price = Number(document.getElementById("price").value);
-
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-        showValidation("Please enter a valid quantity.", "Invalid Quantity", "error");
-        return;
-    }
-
-    if (purchaseMaxStock !== null && purchaseMaxStock <= 0) {
-        showValidation("This product is currently out of stock.", "Out of Stock", "error");
-        return;
-    }
-
-    if (purchaseMaxStock !== null && quantity > purchaseMaxStock) {
-        showValidation(`Only ${purchaseMaxStock} item(s) available in stock.`, "Stock Limit Exceeded", "error");
-        return;
-    }
-
-    if (!Number.isFinite(price) || price <= 0) {
-        showValidation("Please enter a valid price.", "Invalid Price", "error");
-        return;
-    }
-
-    const fields = {
-        product_image: document.getElementById("image").dataset.image || document.getElementById("image").value || "",
-        product_name: document.getElementById("product_title").value.trim(),
-        Category: document.getElementById("category").value.trim(),
-        Brand: document.getElementById("brand").value.trim(),
-        Quantity: quantity,
-       price: purchaseUnitPrice,
-        customer_name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone_no: document.getElementById("phone_number").value.trim(),
-        address: document.getElementById("address").value.trim(),
-        mode_of_payment: document.getElementById("paymentMode").value
-    };
-
-    for (const [key, value] of Object.entries(fields)) {
-        if (value === "") {
-            showValidation(
-                `Please enter ${key.replaceAll("_", " ")}.`,
-                "Required Field",
-                "error"
-            );
-            return;
-        }
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email)) {
-        showValidation("Please enter a valid email address.", "Invalid Email", "error");
-        return;
-    }
-
-    if (!/^\d{10}$/.test(fields.phone_no)) {
-        showValidation("Please enter a valid 10-digit phone number.", "Invalid Phone Number", "error");
-        return;
-    }
 
     const submitBtn = document.getElementById("submitBtn");
 
     try {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Processing...";
+        const token = localStorage.getItem("token");
 
-        const response = await fetch(`${API}/purchase`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify(fields)
-        });
+        if (!token) {
+            showValidation("Please login first.", "Login Required", "error");
+            return;
+        }
 
-        const result = await readJsonResponse(response);
+        // Get form elements safely
+        const getValue = (id) => {
+            const element = document.getElementById(id);
+
+            if (!element) {
+                throw new Error(`HTML element #${id} not found.`);
+            }
+
+            return element.value.trim();
+        };
+
+        const quantity = Number(getValue("quantity"));
+        const price = Number(getValue("price"));
+
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            showValidation("Please enter a valid quantity.", "Invalid Quantity", "error");
+            return;
+        }
+
+        if (purchaseMaxStock !== null && quantity > purchaseMaxStock) {
+            showValidation(
+                `Only ${purchaseMaxStock} item(s) available in stock.`,
+                "Stock Limit Exceeded",
+                "error"
+            );
+            return;
+        }
+
+        if (purchaseMaxStock !== null && purchaseMaxStock <= 0) {
+            showValidation("This product is out of stock.", "Out of Stock", "error");
+            return;
+        }
+
+        if (!Number.isFinite(price) || price <= 0) {
+            showValidation("Please enter a valid price.", "Invalid Price", "error");
+            return;
+        }
+
+        const imageElement = document.getElementById("image");
+
+        if (!imageElement) {
+            throw new Error("Product image element not found.");
+        }
+
+        const fields = {
+            product_image:
+                imageElement.dataset.image ||
+                (imageElement.type !== "file" ? imageElement.value : "") ||
+                "",
+
+            product_name: getValue("product_title"),
+            Category: getValue("category"),
+            Brand: getValue("brand"),
+            Quantity: quantity,
+            price: Number(purchaseUnitPrice || price),
+            customer_name: getValue("name"),
+            email: getValue("email"),
+            phone_no: getValue("phone_number"),
+            address: getValue("address"),
+            mode_of_payment: getValue("paymentMode")
+        };
+
+        // Required field validation
+        for (const [key, value] of Object.entries(fields)) {
+            if (value === "" || value === null || value === undefined) {
+                showValidation(
+                    `Please enter ${key.replaceAll("_", " ")}.`,
+                    "Required Field",
+                    "error"
+                );
+                return;
+            }
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email)) {
+            showValidation("Please enter a valid email address.", "Invalid Email", "error");
+            return;
+        }
+
+        if (!/^\d{10}$/.test(fields.phone_no)) {
+            showValidation("Please enter a valid 10-digit phone number.", "Invalid Phone Number", "error");
+            return;
+        }
+
+        // Start processing only after validation
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Processing...";
+        }
+
+        console.log("Sending purchase request:", fields);
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+        let response;
+
+        try {
+            response = await fetch(`${API}/purchase`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(fields),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+
+        const result = await response.json();
+
+        console.log("Purchase response:", response.status, result);
 
         if (!response.ok) {
-            throw new Error(result.message || "Purchase failed");
+            throw new Error(result.message || "Purchase failed.");
         }
 
         showValidation(
@@ -2292,15 +2336,17 @@ async function postpurchase(event) {
     } catch (error) {
         console.error("Purchase Error:", error);
 
-        showValidation(
-            error.message || "Unable to complete purchase.",
-            "Purchase Failed",
-            "error"
-        );
+        const message = error.name === "AbortError"
+            ? "Purchase request timed out. Please check your orders before trying again."
+            : error.message || "Unable to complete purchase.";
+
+        showValidation(message, "Purchase Failed", "error");
 
     } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Purchase";
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Purchase";
+        }
     }
 }
 
