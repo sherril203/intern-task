@@ -15,22 +15,28 @@ const postContact = async (req, res) => {
         });
 
         // Send feedback email in background
-        setImmediate(async () => {
-            try {
-                console.log("Sending feedback email to:", process.env.Mail);
+       setImmediate(async () => {
+    try {
+        const adminEmail = process.env.MAIL;
 
-                const info = await sendmailer(
-                    process.env.Mail,
-                    "New Customer Feedback - ProductWorld",
-                    req.body
-                );
+        if (!adminEmail) {
+            throw new Error("MAIL_TO is missing in environment variables");
+        }
 
-                console.log("Feedback email sent:", info.messageId);
+        console.log("Sending feedback email to:", adminEmail);
 
-            } catch (error) {
-                console.error("Feedback email failed:", error.message);
-            }
-        });
+        const result = await sendmailer(
+            adminEmail,
+            "New Customer Feedback - ProductWorld",
+            req.body
+        );
+
+        console.log("Feedback email sent successfully:", result.id);
+
+    } catch (error) {
+        console.error("Feedback email failed:", error.message);
+    }
+});
 
     } catch (error) {
         console.error("Contact form error:", error);
