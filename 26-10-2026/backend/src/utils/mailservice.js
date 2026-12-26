@@ -133,9 +133,9 @@ const sendmailer = async (to, subject, data) => {
             text: `
 New Customer Feedback - ProductWorld
 
-Name: ${data.name || "N/A"}
-Email: ${data.email || "N/A"}
-Message: ${data.message || "N/A"}
+Thank you for sending your feedback 
+By,
+ProductWorld
             `
         });
 
