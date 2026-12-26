@@ -187,4 +187,26 @@
 <script src="script.js"></script>
    <script src="https://kit.fontawesome.com/8872bf04b0.js" crossorigin="anonymous"></script>
 </body>
+<!-- Common Validation Popup -->
+<div class="validation-popup" id="validationPopup">
+    <div class="validation-box">
+
+        <button type="button" id="validationClose" class="validation-close">
+            &times;
+        </button>
+
+        <div id="validationIcon" class="validation-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <h3 id="validationTitle">Notification</h3>
+        <p id="validationMessage"></p>
+
+        <div class="validation-actions">
+            <button type="button" id="validationCancel">Cancel</button>
+            <button type="button" id="validationConfirm">Confirm</button>
+        </div>
+
+    </div>
+</div>
 </html>

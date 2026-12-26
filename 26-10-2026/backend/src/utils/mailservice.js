@@ -114,6 +114,18 @@ const mail = process.env.MAIL_FROM;
 // Feedback email
 const sendmailer = async (to, subject, data) => {
     try {
+        if (!process.env.RESEND_API_KEY) {
+            throw new Error("RESEND_API_KEY is missing");
+        }
+
+        if (!mail) {
+            throw new Error("MAIL_FROM is missing");
+        }
+
+        if (!to) {
+            throw new Error("Receiver email is missing");
+        }
+
         const { data: result, error } = await resend.emails.send({
             from: mail,
             to: [to],
@@ -132,10 +144,11 @@ Message: ${data.message || "N/A"}
         }
 
         console.log("Feedback email sent:", result.id);
+
         return result;
 
     } catch (error) {
-        console.error("Feedback email error:", error);
+        console.error("Feedback email error:", error.message);
         throw error;
     }
 };
