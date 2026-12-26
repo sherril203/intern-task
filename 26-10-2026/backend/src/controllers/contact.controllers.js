@@ -20,7 +20,7 @@ const postContact = async (req, res) => {
         const adminEmail = process.env.MAIL;
 
         if (!adminEmail) {
-            throw new Error("MAIL_TO is missing in environment variables");
+            throw new Error("MAIL is missing in environment variables");
         }
 
         console.log("Sending feedback email to:", adminEmail);
