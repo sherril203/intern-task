@@ -5,46 +5,37 @@ const { sendmailer } = require('../utils/mailservice');
 const postContact = async (req, res) => {
     try {
         const saved = new ContactModel(req.body);
-
         await saved.save();
 
-        // Respond immediately
         res.status(201).json({
             message: "Feedback submitted successfully",
             data: saved
         });
 
-        // Send feedback email in background
-       setImmediate(async () => {
-    try {
-        const adminEmail = process.env.MAIL;
+        setImmediate(async () => {
+            try {
+                console.log("MAIL_TO exists:", !!process.env.MAIL);
+                console.log("MAIL_FROM:", process.env.MAIL_FROM);
+                console.log("API KEY exists:", !!process.env.RESEND_API_KEY);
 
-        if (!adminEmail) {
-            throw new Error("MAIL is missing in environment variables");
-        }
+                const result = await sendmailer(
+                    process.env.MAIL,
+                    "New Customer Feedback - ProductWorld",
+                    req.body
+                );
 
-        console.log("Sending feedback email to:", adminEmail);
+                console.log("Feedback email sent:", result.id);
 
-        const result = await sendmailer(
-            adminEmail,
-            "New Customer Feedback - ProductWorld",
-            req.body
-        );
-
-        console.log("Feedback email sent successfully:", result.id);
-
-    } catch (error) {
-        console.error("Feedback email failed:", error.message);
-    }
-});
+            } catch (error) {
+                console.error("Feedback email failed:", error.message);
+            }
+        });
 
     } catch (error) {
         console.error("Contact form error:", error);
 
         if (!res.headersSent) {
-            return res.status(500).json({
-                message: error.message
-            });
+            res.status(500).json({ message: error.message });
         }
     }
 };
