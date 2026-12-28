@@ -194,6 +194,8 @@
             <span>Action</span>
         </div>
 
+        <p id="feedbackStatus" hidden></p>
+
         <div id="feedbackList">
 
             <!-- Feedback displayed using JavaScript -->
@@ -212,6 +214,7 @@
 
                 <div class="feedback-actions">
                     <button type="button" class="feedback-delete">
+                        <i class="fa-solid fa-trash"></i>
                         Delete
                     </button>
                 </div>
@@ -231,7 +234,9 @@
 <div class="validation-overlay" id="validationPopup">
     <div class="validation-modal">
 
-        <div id="validationIcon"></div>
+        <div id="validationIcon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
 
         <h3 id="validationTitle"></h3>
 

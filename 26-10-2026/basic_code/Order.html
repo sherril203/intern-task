@@ -84,7 +84,26 @@
             <span>Status</span>
         </div>
 
+        <p id="adminOrdersStatus" hidden></p>
+
         <div id="adminOrdersList"></div>
+
+        <template id="adminOrderTemplate">
+            <div class="admin-order-row">
+                <img class="admin-order-image" src="" alt="Product">
+                <span class="admin-order-product"></span>
+                <span class="admin-order-category"></span>
+                <span class="admin-order-brand"></span>
+                <span class="admin-order-price"></span>
+                <span class="admin-order-quantity"></span>
+                <span class="admin-order-customer"></span>
+                <span class="admin-order-email"></span>
+                <span class="admin-order-phone"></span>
+                <span class="admin-order-address"></span>
+                <span class="admin-order-payment"></span>
+                <span class="admin-order-status"></span>
+            </div>
+        </template>
 
     </div>
 </section>
@@ -97,7 +116,9 @@
 <div class="validation-overlay" id="validationPopup">
     <div class="validation-modal">
 
-        <div id="validationIcon"></div>
+        <div id="validationIcon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
 
         <h3 id="validationTitle"></h3>
 

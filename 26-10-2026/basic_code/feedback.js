@@ -20,12 +20,22 @@ async function loadFeedback() {
 
     const feedbackList = document.getElementById("feedbackList");
     const feedbackCount = document.getElementById("feedbackCount");
+    const feedbackTemplate = document.getElementById("feedbackTemplate");
+    const feedbackStatus = document.getElementById("feedbackStatus");
 
-    if (!feedbackList) return;
+    if (!feedbackList || !feedbackTemplate) return;
+
+    const showFeedbackStatus = (message) => {
+        if (feedbackStatus) {
+            feedbackStatus.textContent = message || "";
+            feedbackStatus.hidden = !message;
+        }
+    };
 
     try {
 
-        feedbackList.innerHTML = "<p>Loading...</p>";
+        feedbackList.replaceChildren();
+        showFeedbackStatus("Loading...");
 
         const response = await fetch(`${API}/getcontact`);
 
@@ -43,53 +53,35 @@ async function loadFeedback() {
 
         console.log("Feedback Records:", feedbacks.length);
 
-        feedbackList.innerHTML = "";
+        feedbackList.replaceChildren();
 
         if (feedbackCount) {
             feedbackCount.textContent = `${feedbacks.length} Feedbacks`;
         }
 
         if (feedbacks.length === 0) {
-            feedbackList.textContent = "No feedback available";
+            showFeedbackStatus("No feedback available");
             return;
         }
 
+        showFeedbackStatus("");
+
         feedbacks.forEach(item => {
 
-            const row = document.createElement("div");
-            row.className = "feedback-row";
+            const fragment = feedbackTemplate.content.cloneNode(true);
 
-            const name = document.createElement("p");
-            name.textContent = item.name || "N/A";
+            fragment.querySelector(".feedback-name").textContent = item.name || "N/A";
+            fragment.querySelector(".feedback-email").textContent = item.email || "N/A";
+            fragment.querySelector(".feedback-message").textContent = item.message || "No message";
 
-            const email = document.createElement("p");
-            email.textContent = item.email || "N/A";
+            const deleteBtn = fragment.querySelector(".feedback-delete");
+            if (deleteBtn) {
+                deleteBtn.addEventListener("click", () => {
+                    deleteFeedback(item._id);
+                });
+            }
 
-            const message = document.createElement("p");
-            message.textContent = item.message || "No message";
-
-            const actions = document.createElement("div");
-            actions.className = "feedback-actions";
-
-            const deleteBtn = document.createElement("button");
-            deleteBtn.type = "button";
-            deleteBtn.className = "feedback-delete";
-
-            // Add trash icon
-            const trashIcon = document.createElement("i");
-            trashIcon.className = "fa-solid fa-trash";
-
-            deleteBtn.append(trashIcon, document.createTextNode(" Delete"));
-
-            deleteBtn.addEventListener("click", () => {
-                deleteFeedback(item._id);
-            });
-
-            actions.appendChild(deleteBtn);
-
-            row.append(name, email, message, actions);
-
-            feedbackList.appendChild(row);
+            feedbackList.appendChild(fragment);
 
         });
 
@@ -97,7 +89,8 @@ async function loadFeedback() {
 
         console.error("Feedback Error:", error);
 
-        feedbackList.textContent = "Unable to load feedback: " + error.message;
+        feedbackList.replaceChildren();
+        showFeedbackStatus("Unable to load feedback: " + error.message);
 
     }
 }

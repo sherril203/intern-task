@@ -84,7 +84,7 @@ async function get() {
     try {
         const products = await getAllProducts();
 
-        productList.innerHTML = "";
+        productList.replaceChildren();
 
         const productCount = document.getElementById("productCount");
         const categoryCount = document.getElementById("categoryCount");
@@ -544,17 +544,28 @@ document.addEventListener("DOMContentLoaded", initializeAdminApp);
 // getting order data in admin
 async function getAdminOrders() {
     const ordersList = document.getElementById("adminOrdersList");
+    const template = document.getElementById("adminOrderTemplate");
+    const statusText = document.getElementById("adminOrdersStatus");
 
-    if (!ordersList) return;
+    if (!ordersList || !template) return;
+
+    const showOrdersStatus = (message) => {
+        if (statusText) {
+            statusText.textContent = message || "";
+            statusText.hidden = !message;
+        }
+    };
+
+    ordersList.replaceChildren();
 
     const token = localStorage.getItem("token");
 
     if (!token) {
-        ordersList.innerHTML = "<p>Please login first.</p>";
+        showOrdersStatus("Please login first.");
         return;
     }
 
-    ordersList.innerHTML = "<p>Loading orders...</p>";
+    showOrdersStatus("Loading orders...");
 
     try {
         const response = await fetch(`${API}/getpurchaseall`, {
@@ -573,45 +584,49 @@ async function getAdminOrders() {
         const orders = result.data;
 
         if (!Array.isArray(orders) || orders.length === 0) {
-            ordersList.innerHTML = "<p>No orders found.</p>";
+            showOrdersStatus("No orders found.");
             return;
         }
 
-        ordersList.innerHTML = orders.map(order => `
-            <div class="admin-order-row">
+        showOrdersStatus("");
 
-                <img
-                    class="admin-order-image"
-                    src="${getImageUrl(order.product_image)}"
-                    alt="Product"
-                    onerror="this.src='./logo/favicon.ico'"
-                >
+        orders.forEach(order => {
+            const fragment = template.content.cloneNode(true);
 
-                <span>${order.product_name || "N/A"}</span>
-                <span>${order.Category || "N/A"}</span>
-                <span>${order.Brand || "N/A"}</span>
-                <span>₹${Number(order.price || 0).toLocaleString("en-IN")}</span>
-                <span>${order.Quantity || 0}</span>
-                <span>${order.customer_name || "N/A"}</span>
-                <span>${order.email || "N/A"}</span>
-                <span>${order.phone_no || "N/A"}</span>
-                <span>${order.address || "N/A"}</span>
-                <span>${order.mode_of_payment || "N/A"}</span>
+            const image = fragment.querySelector(".admin-order-image");
+            if (image) {
+                image.src = getImageUrl(order.product_image);
+                image.onerror = function () {
+                    this.src = "./logo/favicon.ico";
+                };
+            }
 
-                <span class="admin-order-status ${
-                    order.status === "Cancelled"
-                        ? "admin-order-cancelled"
-                        : "admin-order-purchased"
-                }">
-                    ${order.status || "Purchased"}
-                </span>
+            fragment.querySelector(".admin-order-product").textContent = order.product_name || "N/A";
+            fragment.querySelector(".admin-order-category").textContent = order.Category || "N/A";
+            fragment.querySelector(".admin-order-brand").textContent = order.Brand || "N/A";
+            fragment.querySelector(".admin-order-price").textContent =
+                `₹${Number(order.price || 0).toLocaleString("en-IN")}`;
+            fragment.querySelector(".admin-order-quantity").textContent = order.Quantity || 0;
+            fragment.querySelector(".admin-order-customer").textContent = order.customer_name || "N/A";
+            fragment.querySelector(".admin-order-email").textContent = order.email || "N/A";
+            fragment.querySelector(".admin-order-phone").textContent = order.phone_no || "N/A";
+            fragment.querySelector(".admin-order-address").textContent = order.address || "N/A";
+            fragment.querySelector(".admin-order-payment").textContent = order.mode_of_payment || "N/A";
 
-            </div>
-        `).join("");
+            const statusBadge = fragment.querySelector(".admin-order-status");
+            const isCancelled = order.status === "Cancelled";
+            statusBadge.textContent = order.status || "Purchased";
+            statusBadge.classList.add(
+                isCancelled ? "admin-order-cancelled" : "admin-order-purchased"
+            );
+
+            ordersList.appendChild(fragment);
+        });
 
     } catch (error) {
         console.error("Admin Orders Error:", error);
-        ordersList.innerHTML = `<p>${error.message}</p>`;
+        ordersList.replaceChildren();
+        showOrdersStatus(error.message || "Unable to load orders.");
     }
 }
 

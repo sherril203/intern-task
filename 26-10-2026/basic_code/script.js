@@ -380,8 +380,9 @@ delete wishlistButton.dataset.wishlistId;
 
                     wishlistButton.classList.add("active");
 
-                    wishlistButton.innerHTML =
-                        '<i class="fa-solid fa-heart"></i> ';
+                    if (wishlistIcon) {
+                        wishlistIcon.className = "fa-solid fa-heart";
+                    }
 
                     // Get saved wishlist record ID
                     await initializeDetailWishlistState(
@@ -2114,16 +2115,28 @@ if (!icon || !closeBtn || !titleElement || !messageElement) {
 
     validationCallback = callback;
 
+    const iconClass =
+        type === "success"
+            ? "fa-solid fa-circle-check"
+            : type === "error"
+                ? "fa-solid fa-circle-xmark"
+                : "fa-solid fa-circle-exclamation";
+
+    if (iconElement) {
+        iconElement.className = iconClass;
+    } else {
+        const newIcon = document.createElement("i");
+        newIcon.className = iconClass;
+        icon.replaceChildren(newIcon);
+    }
+
     if (type === "success") {
-        icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
         icon.style.background = "#dcfce7";
         icon.style.color = "#16a34a";
     } else if (type === "error") {
-        icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
         icon.style.background = "#fee2e2";
         icon.style.color = "#dc2626";
     } else {
-        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
         icon.style.background = "#fef3c7";
         icon.style.color = "#d97706";
     }
