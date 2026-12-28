@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* =========================================
    1. GLOBAL ADMIN THEME
 ========================================= */
@@ -26,7 +28,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Plus Jakarta Sans", Inter, Arial, Helvetica, sans-serif;
     background: var(--admin-background);
     color: var(--admin-text);
 }
@@ -55,8 +57,9 @@ input {
 }
 
 .main-content > h2 {
-    font-size: 25px;
-    font-weight: 700;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     margin: 0 0 22px;
     color: var(--admin-text);
 }
@@ -767,19 +770,32 @@ input {
     color: var(--admin-text);
 }
 
-.product-form input:not([type="file"]) {
+.product-form input:not([type="file"]),
+.product-form textarea {
     width: 100%;
-    height: 44px;
-    padding: 10px 13px;
+    padding: 11px 13px;
     border: 1px solid #CBD5E1;
     border-radius: 10px;
     background: #F8FAFC;
     color: var(--admin-text);
+    font-family: inherit;
+    font-size: 14px;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
-.product-form input:focus {
+.product-form input:not([type="file"]) {
+    height: 44px;
+}
+
+.product-form textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.product-form input:focus,
+.product-form textarea:focus {
     border-color: var(--admin-primary);
     background: #FFFFFF;
     box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
@@ -1001,15 +1017,20 @@ input {
 }
 
 #validationCancel {
-    background: #6b7280;
+    background: #E2E8F0;
+    color: #334155;
 }
 
 #validationConfirm {
-    background: #dc2626;
+    background: #DC2626;
 }
 
 #validationClose {
-    background: #2563eb;
+    background: #0D9488;
+}
+
+#validationClose:hover {
+    background: #0F766E;
 }
 
 @keyframes popupShow {
@@ -1028,9 +1049,19 @@ input {
     background: #ffffff;
     padding: 26px;
     border: 1px solid var(--admin-border);
+    border-top: 4px solid var(--admin-primary);
     border-radius: var(--admin-radius);
     margin-top: 20px;
     box-shadow: var(--admin-shadow);
+}
+
+#adminOrdersStatus,
+#feedbackStatus {
+    padding: 22px;
+    text-align: center;
+    color: var(--admin-muted);
+    font-size: 14px;
+    font-weight: 500;
 }
 
 .admin-orders-header {
@@ -1039,7 +1070,8 @@ input {
 
 .admin-orders-header h3 {
     font-size: 20px;
-    color: #111827;
+    color: var(--admin-text);
+    margin: 0;
 }
 
 .admin-orders-scroll {
@@ -1059,16 +1091,24 @@ input {
 }
 
 .admin-orders-heading {
-    background: #f3f4f6;
-    color: #374151;
-    font-weight: 600;
-    border-radius: 6px;
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: 10px;
 }
 
 .admin-order-row {
-    border-bottom: 1px solid #e5e7eb;
-    color: #4b5563;
+    border-bottom: 1px solid var(--admin-border);
+    color: #334155;
     font-size: 13px;
+    transition: background 0.2s ease;
+}
+
+.admin-order-row:hover {
+    background: #F8FAFC;
 }
 
 .admin-order-row > span {
@@ -1118,17 +1158,22 @@ input {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 24px;
+    background: radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.16), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(15, 23, 42, 0.1), transparent 45%),
+                #F8FAFC;
 }
 
 .authbox {
     position: relative;
-    width: 450px;
+    width: 440px;
     max-width: 100%;
-    min-height: 500px;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: var(--shadow-lg);
+    min-height: 480px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 4px solid #0D9488;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
     overflow: hidden;
 }
 
@@ -1136,10 +1181,25 @@ input {
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 40px;
+    padding: 40px 34px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+.authform h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    text-align: center;
+}
+
+.authform > p {
+    margin: 0 0 26px;
+    font-size: 14px;
+    color: #64748B;
+    text-align: center;
 }
 
 .loginform {
@@ -1151,18 +1211,50 @@ input {
 }
 
 .authform form div {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+}
+
+.authform label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
 }
 
 .authform input {
     width: 100%;
-    padding: 12px;
+    padding: 12px 14px;
     margin-top: 8px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #F8FAFC;
+    color: #0F172A;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.authform input:focus {
+    background: #FFFFFF;
+    border-color: #0D9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 
 .authform button {
     width: 100%;
-    margin-top: 15px;
+    margin-top: 12px;
+    min-height: 46px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0D9488, #0F766E);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(13, 148, 136, 0.24);
+}
+
+.authform button:hover {
+    background: linear-gradient(135deg, #0F766E, #115E59);
 }
 
 @media (max-width: 600px) {

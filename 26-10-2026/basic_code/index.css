@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* ==========================================
    1. GLOBAL STYLES
 ========================================== */
@@ -4408,4 +4410,292 @@ body.pw-ui .footer {
 
 #validationCancel {
     background: #64748b;
+}
+
+/* ==========================================
+   UNIFIED PROFESSIONAL UI POLISH (ALL PAGES)
+========================================== */
+
+/* Login & Signup Split Auth Card */
+body.pw-ui .auth-container {
+    background: radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.16), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(15, 23, 42, 0.08), transparent 45%),
+                #F8FAFC;
+}
+
+body.pw-ui .auth-box {
+    border: 1px solid #E2E8F0;
+    border-radius: 22px;
+    box-shadow: 0 22px 55px rgba(15, 23, 42, 0.12);
+}
+
+body.pw-ui .auth-form h2 {
+    color: #0F172A;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+body.pw-ui .auth-form input:focus,
+body.pw-ui .auth-form select:focus {
+    background: #FFFFFF;
+    border-color: #0D9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+body.pw-ui .auth-form .form-submit {
+    background: linear-gradient(135deg, #0D9488, #0F766E);
+    border-radius: 10px;
+    box-shadow: 0 8px 18px rgba(13, 148, 136, 0.24);
+}
+
+body.pw-ui .auth-form .form-submit:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0F766E, #115E59);
+}
+
+body.pw-ui .toggle-text a {
+    color: #0F766E;
+    font-weight: 700;
+}
+
+body.pw-ui .auth-overlay {
+    background: radial-gradient(circle at 80% 20%, rgba(45, 212, 191, 0.22), transparent 50%),
+                linear-gradient(135deg, #0F172A 0%, #134E4A 55%, #0D9488 100%);
+}
+
+body.pw-ui .overlay-content p {
+    color: #CCFBF1;
+}
+
+body.pw-ui .overlay-content button:hover {
+    background: #FFFFFF;
+    color: #0F766E;
+}
+
+/* Product Details & Related Products Polish */
+body.pw-ui .detail-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+body.pw-ui .detail-title-row .wishlist-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #FECDD3;
+    background: #FFF1F2;
+    color: #DC2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+body.pw-ui .detail-title-row .wishlist-btn.active {
+    background: #DC2626;
+    color: #FFFFFF;
+    border-color: #DC2626;
+}
+
+body.pw-ui .description-title {
+    color: #0F172A;
+    font-weight: 700;
+}
+
+body.pw-ui #description {
+    color: #475569;
+}
+
+body.pw-ui .related-products-section {
+    max-width: 1380px;
+    margin: 44px auto;
+    padding: 0 28px;
+}
+
+body.pw-ui .related-products-section h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+}
+
+body.pw-ui .related-products-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1000px) {
+    body.pw-ui .related-products-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    body.pw-ui .related-products-section {
+        padding: 0 16px;
+    }
+
+    body.pw-ui .related-products-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Validation Modal Consistency */
+body.pw-ui #validationPopup .validation-modal,
+body.pw-ui #validationPopup .validation-popup-content,
+body.pw-ui #validationPopup .validation-box {
+    border-top: 4px solid #0D9488;
+    border-radius: 18px;
+}
+
+body.pw-ui #validationPopup .validation-actions button {
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+body.pw-ui #validationPopup #validationConfirm,
+body.pw-ui #validationPopup .validation-modal #validationClose {
+    background: #0D9488;
+    color: #FFFFFF;
+}
+
+body.pw-ui #validationPopup #validationConfirm:hover:not(:disabled),
+body.pw-ui #validationPopup .validation-modal #validationClose:hover:not(:disabled) {
+    background: #0F766E;
+}
+
+body.pw-ui #validationPopup #validationCancel {
+    background: #E2E8F0;
+    color: #334155;
+}
+
+/* Orders & Side Cart Polish */
+body.pw-ui .order-heading h3 {
+    color: #0F172A !important;
+    font-weight: 750;
+}
+
+body.pw-ui .side-product-price,
+body.pw-ui .side-cart-subtotal strong {
+    color: #0F766E;
+}
+
+/* Typography, Brand & Visual Polish */
+body.pw-ui {
+    font-family: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+body.pw-ui .navbar > div:first-child p {
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+}
+
+body.pw-ui .navbar > div:first-child a {
+    background: linear-gradient(135deg, #0F172A 0%, #0D9488 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+}
+
+/* Clean Light Filter Bar (avoids dark-on-dark clash above hero) */
+body.pw-ui .filter-navbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    color: #0F172A;
+    padding: 12px 20px;
+}
+
+body.pw-ui .filter-all {
+    background: #0D9488;
+    color: #FFFFFF;
+    border: 1px solid #0D9488;
+}
+
+body.pw-ui .filter-all:hover {
+    background: #0F766E;
+    border-color: #0F766E;
+    color: #FFFFFF;
+}
+
+body.pw-ui .filter-navbar select {
+    background: #F8FAFC;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+}
+
+body.pw-ui .filter-navbar select:hover {
+    background: #F0FDFA;
+    border-color: #0D9488;
+    color: #0F766E;
+}
+
+/* Sticky Cart Sidebar & Side Cart Header */
+body.pw-ui .pw-cart-sidebar {
+    position: sticky;
+    top: 86px;
+}
+
+body.pw-ui .side-cart-header h3 {
+    color: #0F172A !important;
+    font-weight: 800;
+}
+
+/* Contact Info Card Hierarchy */
+body.pw-ui .contact-flex > .form:first-child > div {
+    padding: 14px 16px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+body.pw-ui .contact-flex > .form:first-child label {
+    font-size: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0F766E;
+}
+
+/* Product Details Stock & Price Polish */
+body.pw-ui #detailQuantity {
+    display: inline-block;
+    width: fit-content;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #DCFCE7;
+    color: #15803D;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+body.pw-ui .detail-price-section {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 14px 0;
+}
+
+/* Orders Polish */
+body.pw-ui .purchased-status {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+body.pw-ui .cancelled-status {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+/* AdminLogin h2 inline override */
+body.pw-ui .authform h2 {
+    color: #0F172A !important;
 }

@@ -2525,6 +2525,7 @@ function buyNow(product) {
 // MY ORDERS
 // ============================================================
 
+
 async function getOrders() {
 
     const ordersList = document.getElementById("ordersList");
@@ -2539,6 +2540,7 @@ async function getOrders() {
 
     if (!ordersList || !orderTemplate || !productTemplate) return;
 
+    // Show messages
     const showMessage = (element) => {
 
         [loading, loginMessage, emptyMessage, errorMessage].forEach(item => {
@@ -2548,6 +2550,7 @@ async function getOrders() {
         if (element) element.hidden = false;
     };
 
+    // Clear previous orders
     ordersList.querySelectorAll(".order-card").forEach(card => card.remove());
 
     const token = localStorage.getItem("token");
@@ -2570,15 +2573,22 @@ async function getOrders() {
 
         const result = await readJsonResponse(response);
 
+        console.log("Orders API Response:", result);
+
         if (!response.ok) {
             throw new Error(result.message || "Failed to load orders");
         }
 
+        // Get orders from API response
         const orders = Array.isArray(result)
             ? result
-            : result.data || result.orders || [];
+            : Array.isArray(result.data)
+                ? result.data
+                : Array.isArray(result.orders)
+                    ? result.orders
+                    : [];
 
-        if (!Array.isArray(orders) || orders.length === 0) {
+        if (orders.length === 0) {
             showMessage(emptyMessage);
             return;
         }
@@ -2595,9 +2605,8 @@ async function getOrders() {
                 groupedOrders[groupKey] = {
                     orderId: groupKey,
                     items: [],
-                    status: order.status
+                    status: order.status || "Purchased"
                 };
-
             }
 
             groupedOrders[groupKey].items.push(order);
@@ -2620,11 +2629,13 @@ async function getOrders() {
             const cancelButton = card.querySelector(".cancel-order-btn");
             const totalElement = card.querySelector(".order-total");
 
-            const isCancelled = group.status === "Cancelled";
+            const isCancelled =
+                String(group.status).toLowerCase() === "cancelled";
 
+            // Order heading
             heading.textContent = `Order #${index + 1}`;
 
-            status.textContent = group.status || "Purchased";
+            status.textContent = group.status;
 
             status.classList.add(
                 isCancelled ? "cancelled-status" : "purchased-status"
@@ -2632,55 +2643,102 @@ async function getOrders() {
 
             let total = 0;
 
+            // Display products
             group.items.forEach(order => {
 
                 const productFragment = productTemplate.content.cloneNode(true);
 
-                const productCard = productFragment.querySelector(".order-product");
+                const productCard =
+                    productFragment.querySelector(".order-product");
 
                 const image = productCard.querySelector("img");
 
-                image.src = getImageUrl(order.product_image);
-                image.alt = order.product_name || "Product";
+                // Product name - check multiple possible field names
+                const productName =
+                    order.product_name ||
+                    order.product_title ||
+                    order.ProductName ||
+                    order.name ||
+                    order.product?.product_name ||
+                    order.product?.product_title ||
+                    "N/A";
+
+                const productImage =
+                    order.product_image ||
+                    order.image ||
+                    order.product?.image ||
+                    "";
+
+                const category =
+                    order.Category ||
+                    order.category ||
+                    "N/A";
+
+                const brand =
+                    order.Brand ||
+                    order.brand ||
+                    "N/A";
+
+                const quantity =
+                    Number(order.Quantity ?? order.quantity ?? 0);
+
+                const price =
+                    Number(order.price ?? order.product_price ?? 0);
+
+                // Product image
+                image.src = productImage
+                    ? getImageUrl(productImage)
+                    : "./logo/favicon.ico";
+
+                image.alt = productName;
 
                 image.addEventListener("error", () => {
                     image.src = "./logo/favicon.ico";
                 }, { once: true });
 
+                // Product name
                 productCard.querySelector(".order-product-name").textContent =
-                    order.product_name || "N/A";
+                    productName;
 
+                // Category
                 productCard.querySelector(".order-product-category").textContent =
-                    `Category: ${order.Category || "N/A"}`;
+                    `Category: ${category}`;
 
+                // Brand
                 productCard.querySelector(".order-product-brand").textContent =
-                    `Brand: ${order.Brand || "N/A"}`;
+                    `Brand: ${brand}`;
 
+                // Quantity
                 productCard.querySelector(".order-product-quantity").textContent =
-                    `Quantity: ${order.Quantity || 0}`;
+                    `Quantity: ${quantity}`;
 
+                // Price
                 productCard.querySelector(".order-product-price").textContent =
-                    `Price: ${formatPrice(order.price)}`;
+                    `Price: ${formatPrice(price)}`;
 
+                // Payment method
                 productCard.querySelector(".order-product-payment").textContent =
                     `Mode of Payment: ${order.mode_of_payment || "N/A"}`;
 
                 productsContainer.appendChild(productFragment);
 
-                total += Number(order.price || 0) *
-                    Number(order.Quantity || 0);
+                total += price * quantity;
 
             });
 
+            // Cancel order button
             cancelButton.textContent =
                 isCancelled ? "Cancelled" : "Cancel Order";
 
             cancelButton.disabled = isCancelled;
 
-            cancelButton.addEventListener("click", () => {
-                cancelOrder(group.items[0]._id, cancelButton);
-            });
+            if (!isCancelled) {
+                cancelButton.addEventListener("click", () => {
+                    cancelOrder(group.items[0]._id, cancelButton);
+                });
+            }
 
+            // Total amount
             totalElement.textContent =
                 `Total Amount: ${formatPrice(total)}`;
 
@@ -2695,7 +2753,8 @@ async function getOrders() {
         showMessage(errorMessage);
 
         if (errorMessage) {
-            errorMessage.textContent = error.message;
+            errorMessage.textContent =
+                error.message || "Unable to load your orders.";
         }
     }
 }
@@ -2872,10 +2931,10 @@ async function postCartPurchase(event) {
     }
 const purchaseData = {
     products: cartPurchaseItems.map(item => ({
-        product_image: item.image || "",
-        product_name: item.product_title || "",
-        Category: item.category || "",
-        Brand: item.brand || "",
+        product_image: item.image || item.product_image || "",
+        product_name: item.product_title || item.product_name || "",
+        Category: item.category || item.Category || "",
+        Brand: item.brand || item.Brand || "",
         Quantity: getCartQuantity(item),
         price: getNumericPrice(item.price)
     })),
