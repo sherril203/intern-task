@@ -3368,3 +3368,49 @@ function displayRelatedProducts(currentProduct, allProducts) {
 
     });
 }
+// Dark Mode and Light Mode
+document.addEventListener("DOMContentLoaded", () => {
+
+    const savedTheme = localStorage.getItem("pw-theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+
+    const themeToggle = document.getElementById("themeToggle");
+    if (!themeToggle) return;
+
+    updateThemeIcon(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+
+        const currentTheme =
+            document.documentElement.getAttribute("data-theme");
+
+        const newTheme =
+            currentTheme === "dark" ? "light" : "dark";
+
+        document.documentElement.setAttribute("data-theme", newTheme);
+
+        localStorage.setItem("pw-theme", newTheme);
+
+        updateThemeIcon(newTheme);
+
+    });
+
+    function updateThemeIcon(theme) {
+        const iconClass = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        const iconEl = themeToggle.querySelector("i");
+        const labelEl = themeToggle.querySelector("span");
+
+        if (iconEl) {
+            iconEl.className = iconClass;
+        } else {
+            const newIcon = document.createElement("i");
+            newIcon.className = iconClass;
+            themeToggle.replaceChildren(newIcon);
+        }
+
+        if (labelEl) {
+            labelEl.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+        }
+    }
+
+});

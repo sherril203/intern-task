@@ -258,3 +258,46 @@
         flex-wrap: wrap;
     }
 }
+
+/* Dark Theme Support for Purchase Page */
+[data-theme="dark"] .purchase-dashboard {
+    background: #0B1120;
+}
+
+[data-theme="dark"] .purchase-container {
+    background: #1E293B;
+    border-color: #334155;
+    border-top-color: #0D9488;
+}
+
+[data-theme="dark"] .purchase-heading {
+    color: #F8FAFC;
+}
+
+[data-theme="dark"] .purchase-product-section,
+[data-theme="dark"] .purchase-customer-section {
+    background: #0F172A;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .purchase-section-title {
+    color: #5EEAD4;
+    border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .purchase-field label {
+    color: #F8FAFC;
+}
+
+[data-theme="dark"] .purchase-field input,
+[data-theme="dark"] .purchase-field textarea,
+[data-theme="dark"] .purchase-field select {
+    background: #1E293B;
+    border-color: #475569;
+    color: #F8FAFC;
+}
+
+[data-theme="dark"] .purchase-field input[readonly] {
+    background: #162032;
+    color: #CBD5E1;
+}

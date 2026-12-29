@@ -52,7 +52,10 @@
                 <i class="fa-solid fa-cart-shopping"></i>
                 Cart (<span id="cartCount">0</span>)
             </a>
-
+<!-- Theme Toggle -->
+<button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme">
+    <i class="fa-solid fa-moon"></i>
+</button>
             <button id="authBtn" onclick="handleAuth()">
                 <i class="fa-regular fa-circle-user"></i>
                 <span id="authText">Login</span>
@@ -149,18 +152,88 @@
         <img src="" alt="Product">
 
         <div class="product-info">
-            <p class="order-product-name" style="font-weight: bold;"></p>
-            <p class="order-product-category"></p>
-            <p class="order-product-brand"></p>
-            <p class="order-product-quantity"></p>
-            <p class="order-product-price"></p>
-            <p class="order-product-payment"></p>
+            <p class="order-product-name" style="font-weight: bold;color:black"></p>
+            <p class="order-product-category" style="color:black"></p>
+            <p class="order-product-brand" style="color:black"></p>
+            <p class="order-product-quantity" style="color:black"></p>
+            <p class="order-product-price" style="color:black"></p>
+            <p class="order-product-payment" style="color:black"></p>
         </div>
 
     </div>
 
 </template>
+  <!-- SIDE CART -->
+    <aside class="side-cart" id="cartAside">
 
+        <div class="side-cart-header">
+
+            <h3 style="color:white">Your Cart</h3>
+
+            <button type="button" id="closeCart">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div id="sideCartProducts"></div>
+
+        <!-- SIDE CART PRODUCT TEMPLATE -->
+        <template id="sideCartProductTemplate">
+
+            <div class="side-cart-product">
+
+                <img class="side-product-image" src="" alt="Product">
+
+                <div class="side-product-info">
+
+                    <p class="side-product-name"></p>
+
+                    <p class="side-product-price"></p>
+
+                    <div class="quantity-controls">
+
+                        <button type="button" class="quantity-minus">
+                            −
+                        </button>
+
+                        <span class="side-product-quantity">1</span>
+
+                        <button type="button" class="quantity-plus">
+                            +
+                        </button>
+
+                    </div>
+
+                    <button type="button" class="side-cart-delete">
+                        <i class="fa-solid fa-trash"></i>
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+        </template>
+
+
+        <!-- CART SUMMARY -->
+        <p id="sideCartItems">0 items in your cart</p>
+
+        <hr>
+
+        <p class="side-cart-subtotal">
+            Subtotal:
+            <strong id="sideCartTotal">₹0</strong>
+        </p>
+<button type="button" class="side-cart-checkout" onclick="proceedCartPurchase()">
+        Proceed to Purchase
+     </button> <br/> <br/>
+        <button type="button" class="side-cart-checkout" onclick="goToCart()">
+            Go to Cart
+        </button>
+
+    </aside>
     <!-- FOOTER -->
     <div class="footer">
         <p style="font-weight:bold;">ProductWorld</p>
