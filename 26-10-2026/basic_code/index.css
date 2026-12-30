@@ -247,7 +247,6 @@ select:focus,
     color: var(--text-body);
 }
 
-
 /* ==========================================
    5. PRODUCT PAGE & DYNAMIC PRODUCTS
 ========================================== */
@@ -260,10 +259,7 @@ select:focus,
     display: block;
 }
 
-
-
-.product-flex,
-#productList:not(.pw-cart-products),
+.product-flex, #productList:not(.pw-cart-products) ,
 .cart-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2817,7 +2813,7 @@ select:focus-visible {
 /* Product Cards Layout */
 .home-products .product-flex {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
     width: 100%;
     box-sizing: border-box;
